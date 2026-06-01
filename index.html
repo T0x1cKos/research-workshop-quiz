@@ -1,0 +1,1648 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Research Workshop CSAI — Knowledge Test</title>
+<style>
+  :root{
+    --ink:#1f2430; --muted:#5b6472; --accent:#3b5bdb; --accent2:#5c7cfa;
+    --accent-soft:#edf0fe; --teal:#0b7285; --green:#2b8a3e; --green-soft:#ebfbee;
+    --red:#c92a2a; --red-soft:#fff0f0; --gold:#9c6f19; --gold-soft:#fff9db;
+    --line:#e6e8ee; --card:#ffffff; --bg:#f1f3f9;
+  }
+  *{ box-sizing:border-box; }
+  body{
+    margin:0; font-family:-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    color:var(--ink); background:var(--bg); line-height:1.5; font-size:16px;
+  }
+  /* Top bar mimics the mock exam header */
+  .topbar{
+    background:#fff; border-bottom:1px solid var(--line); padding:14px 22px;
+    display:flex; justify-content:space-between; align-items:center; position:sticky; top:0; z-index:20;
+  }
+  .topbar .title{ font-weight:800; color:var(--accent); font-size:17px; letter-spacing:-.2px; }
+  .topbar .who{ text-align:right; font-size:12px; color:var(--accent); font-weight:600; line-height:1.3; }
+  .wrap{ max-width:880px; margin:0 auto; padding:26px 18px 80px; }
+
+  /* Progress */
+  .progress{ height:8px; background:#e3e7f1; border-radius:6px; overflow:hidden; margin-bottom:6px; }
+  .progress > div{ height:100%; width:0; background:linear-gradient(90deg,var(--accent),var(--accent2)); transition:width .3s ease; }
+  .progress-row{ display:flex; justify-content:space-between; font-size:12.5px; color:var(--muted); margin-bottom:18px; }
+
+  /* Cards */
+  .card{ background:var(--card); border:1px solid var(--line); border-radius:14px; box-shadow:0 6px 22px rgba(31,36,48,.05); overflow:hidden; }
+  .qhead{ padding:18px 22px; border-bottom:1px solid var(--line); }
+  .badges{ display:flex; gap:8px; flex-wrap:wrap; margin-bottom:12px; }
+  .badge{ font-size:11px; font-weight:700; padding:4px 11px; border-radius:20px; letter-spacing:.03em; }
+  .b-topic{ background:var(--accent-soft); color:var(--accent); }
+  .b-mock{ background:#fff4e6; color:#d9480f; }
+  .b-pitfall{ background:#e6fcf5; color:#087f5b; }
+  .b-term{ background:#f3e8ff; color:#7048e8; }
+  .b-para{ background:#fff0f6; color:#c2255c; }
+  .b-easy{ background:var(--green-soft); color:var(--green); }
+  .b-medium{ background:var(--gold-soft); color:var(--gold); }
+  .b-hard{ background:var(--red-soft); color:var(--red); }
+  .b-format{ background:#e7f5ff; color:#1971c2; }
+  .qscenario{ color:#33404f; font-size:15px; margin:0 0 10px; }
+  .qtext{ font-weight:700; font-size:16.5px; margin:6px 0 0; }
+  .selnote{ font-size:13px; color:var(--muted); margin-top:6px; font-style:italic; }
+
+  /* Options */
+  .opts{ padding:12px 16px 6px; }
+  .opt{
+    display:flex; align-items:flex-start; gap:12px; padding:13px 15px; border:1.5px solid var(--line);
+    border-radius:11px; margin:9px 0; cursor:pointer; transition:.12s; background:#fff;
+  }
+  .opt:hover{ border-color:var(--accent2); background:#fbfcff; }
+  .opt.sel{ border-color:var(--accent); background:var(--accent-soft); }
+  .opt.correct{ border-color:var(--green); background:var(--green-soft); }
+  .opt.wrong{ border-color:var(--red); background:var(--red-soft); }
+  .opt .mark{
+    flex:0 0 22px; height:22px; border:2px solid #b9c0d0; display:flex; align-items:center; justify-content:center;
+    font-size:13px; font-weight:800; color:#fff; margin-top:1px;
+  }
+  .single .mark{ border-radius:50%; }
+  .multi .mark{ border-radius:6px; }
+  .opt.sel .mark{ background:var(--accent); border-color:var(--accent); }
+  .opt.correct .mark{ background:var(--green); border-color:var(--green); }
+  .opt.wrong .mark{ background:var(--red); border-color:var(--red); }
+  .opt .otext{ flex:1; font-size:15px; }
+  .opt.locked{ cursor:default; }
+
+  .explain{ margin:4px 16px 16px; padding:13px 16px; border-radius:11px; font-size:14.5px; display:none; }
+  .explain.show{ display:block; }
+  .explain.ok{ background:var(--green-soft); border-left:4px solid var(--green); }
+  .explain.no{ background:var(--red-soft); border-left:4px solid var(--red); }
+  .explain .lab{ font-weight:800; display:block; margin-bottom:4px; }
+  .explain code{ background:#eef0f6; padding:1px 6px; border-radius:5px; font-size:13px; }
+
+  /* Buttons */
+  .actions{ display:flex; gap:12px; justify-content:flex-end; padding:0 16px 18px; }
+  button{
+    font:inherit; font-weight:700; border:0; border-radius:10px; padding:11px 22px; cursor:pointer; transition:.15s;
+  }
+  .btn-primary{ background:var(--accent); color:#fff; }
+  .btn-primary:hover{ background:#2f4bc4; }
+  .btn-primary:disabled{ background:#b8c1e0; cursor:not-allowed; }
+  .btn-ghost{ background:#eef1f8; color:var(--ink); }
+  .btn-ghost:hover{ background:#e3e8f5; }
+
+  /* Start + results */
+  .hero{ text-align:center; padding:34px 26px; }
+  .hero .kick{ text-transform:uppercase; letter-spacing:.26em; color:var(--accent); font-weight:700; font-size:13px; }
+  .hero h1{ font-size:34px; margin:10px 0 6px; letter-spacing:-.5px; }
+  .hero p{ color:var(--muted); max-width:560px; margin:6px auto 0; }
+  .modes{ display:grid; grid-template-columns:1fr 1fr; gap:14px; margin:26px 0 8px; text-align:left; }
+  @media(max-width:640px){ .modes{ grid-template-columns:1fr; } }
+  .mode{ border:1.5px solid var(--line); border-radius:13px; padding:16px 18px; cursor:pointer; transition:.15s; background:#fff; }
+  .mode:hover{ border-color:var(--accent); box-shadow:0 6px 18px rgba(59,91,219,.10); }
+  .mode h3{ margin:0 0 4px; font-size:16px; color:var(--accent); }
+  .mode p{ margin:0; font-size:13.5px; color:var(--muted); }
+  .toggles{ display:flex; gap:18px; justify-content:center; margin:14px 0 4px; flex-wrap:wrap; font-size:14px; color:var(--muted); }
+  .toggles label{ cursor:pointer; user-select:none; display:flex; align-items:center; gap:7px; }
+
+  .scorebig{ font-size:54px; font-weight:800; color:var(--accent); line-height:1; }
+  .scoresub{ color:var(--muted); margin-top:6px; }
+  .ring{ display:inline-flex; align-items:center; justify-content:center; margin:6px 0 10px; }
+  .review-item{ text-align:left; border:1px solid var(--line); border-radius:11px; padding:13px 16px; margin:10px 0; background:#fff; }
+  .review-item .rq{ font-weight:600; font-size:14.5px; }
+  .pill{ font-size:11px; font-weight:800; padding:3px 9px; border-radius:14px; }
+  .pill.ok{ background:var(--green-soft); color:var(--green); }
+  .pill.no{ background:var(--red-soft); color:var(--red); }
+  .foot{ text-align:center; color:#9aa3b2; font-size:12px; margin-top:26px; }
+</style>
+</head>
+<body>
+<div class="topbar">
+  <div class="title">Mock questions for Research Workshop CSAI</div>
+  <div class="who">u274727<br>Makridis, K. (Kosmas)</div>
+</div>
+
+<div class="wrap" id="app"></div>
+
+<script>
+/* ============================ QUESTION BANK ============================ */
+/* type: "single" | "multi"   difficulty: "easy"|"medium"|"hard"   mock:true => from the real mock exam */
+const QUESTIONS = [
+  /* ---------- MOCK EXAM (exact questions) ---------- */
+  { mock:true, topic:"Experiment basics", difficulty:"easy", type:"single",
+    question:"A researcher measures participants' natural levels of stress and correlates them with sleep quality. Why is this study not a true behavioral experiment according to the definition from the lectures?",
+    options:[
+      {t:"The study lacks a dependent variable"},
+      {t:"There is no manipulation of an independent variable", c:true},
+      {t:"Stress cannot be measured scientifically"},
+      {t:"The study does not take place in a laboratory"}
+    ],
+    exp:"A true behavioral experiment requires manipulation of an IV. Here stress is only measured, not manipulated → correlational. (A lab is NOT required.)" },
+
+  { mock:true, topic:"Hypotheses", difficulty:"easy", type:"single",
+    question:"A researcher predicts that listening to classical music will improve test performance compared to silence. Which statement represents the null hypothesis?",
+    options:[
+      {t:"Silence leads to higher test scores than music"},
+      {t:"Music preference is a confound"},
+      {t:"Classical music improves test performance"},
+      {t:"There is no difference in test performance between conditions", c:true}
+    ],
+    exp:"H₀ = no effect / no difference. 'Classical music improves performance' is H₁; the directional silence-higher claim is also an alternative." },
+
+  { mock:true, topic:"Significance / errors", difficulty:"medium", type:"single",
+    question:"In null hypothesis testing, the significance level (α = .05) represents:",
+    options:[
+      {t:"The probability that the null hypothesis is true"},
+      {t:"The effect size of the experiment"},
+      {t:"The probability of making a Type II error"},
+      {t:"The probability of making a Type I error", c:true}
+    ],
+    exp:"α is the false-positive rate = probability of a Type I error. It is NOT the probability that H₀ is true, and NOT effect size (which is Cohen's d / η²)." },
+
+  { mock:true, topic:"Design terms", difficulty:"easy", type:"single",
+    question:"A researcher includes several unrelated items between critical memory items so participants do not notice the study's purpose. These unrelated items are called:",
+    options:[
+      {t:"Confounds"},
+      {t:"Demand characteristics"},
+      {t:"Independent variables"},
+      {t:"Fillers", c:true}
+    ],
+    exp:"Fillers are trials not related to the hypothesis, used to hide the manipulation and prevent participants from guessing it (reducing demand characteristics)." },
+
+  { mock:true, topic:"Design & analysis", difficulty:"hard", type:"multi",
+    scenario:"A researcher studies whether sleep affects task performance. Thirty participants are randomly assigned to sleep either 8 hours or 4 hours the night before testing. Each participant completes one long, cognitively demanding task once, and the outcome is the total time needed to complete the task.",
+    question:"Which statements are correct? Select all that apply.",
+    options:[
+      {t:"Task completion time is the dependent variable and sleep condition is the predictor.", c:true},
+      {t:"A regression is appropriate.", c:true},
+      {t:"A paired t-test on participant means is appropriate."},
+      {t:"A random intercept for participant should be included."},
+      {t:"A random slope for condition by participant should be included."},
+      {t:"An independent-samples t-test is appropriate.", c:true},
+      {t:"`completion_time ~ condition + (1 + condition | participant)` is the most appropriate formula."}
+    ],
+    exp:"Between-subjects, ONE observation per participant. So: DV=completion time / IV=sleep ✓, regression ✓ (categorical predictor allowed), independent-samples t-test ✓. Paired t-test ✗ (not repeated). No random intercept/slope ✗ — you need multiple observations per person to estimate them, so the mixed-model formula is wrong too." },
+
+  { mock:true, topic:"Research questions", difficulty:"medium", type:"single",
+    scenario:"The research question below contains a flaw: \u201CHow accurately can a machine learning model predict moment-to-moment attentional lapses in everyday environments using continuous EEG recordings collected over a five-year period?\u201D",
+    question:"What is its main issue? Select the option that best fixes it.",
+    options:[
+      {t:"\u201CHow accurately can machine learning models predict attentional lapses from EEG recordings collected during laboratory attention tasks?\u201D", c:true},
+      {t:"\u201CHow accurately can EEG-based machine learning models classify fluctuations in attentional states during experiments?\u201D"},
+      {t:"\u201CHow accurately can machine learning models analyse EEG activity associated with attentional performance during cognitive tasks?\u201D"},
+      {t:"\u201CHow accurately can machine learning methods identify attentional patterns from EEG recordings during attention experiments?\u201D"}
+    ],
+    exp:"The flaw is feasibility: 5 years of continuous EEG in everyday environments is unrealistic for a project. The best fix scopes it to a controlled lab setting with a clear data type and outcome." },
+
+  { mock:true, topic:"Data leakage", difficulty:"medium", type:"single",
+    scenario:"A data scientist downloads a competition dataset to predict diabetes risk. Several features contain missing values. She splits the data into training and test sets, incorporates mean imputation into the training pipeline, and evaluates predictive performance.",
+    question:"Is the proposed methodology RIGHT or WRONG?",
+    options:[
+      {t:"WRONG \u2013 Missing values should always be handled by removing incomplete samples rather than imputing them."},
+      {t:"WRONG \u2013 Mean imputation should always be applied before splitting so that all samples contribute to the estimated values."},
+      {t:"RIGHT \u2013 Performing imputation using only training data statistics prevents data leakage.", c:true},
+      {t:"WRONG \u2013 Mean imputation cannot be applied to numerical clinical measurements because it distorts the original feature distribution."}
+    ],
+    exp:"Splitting first and fitting imputation on the training set only is exactly correct — the test set stays unseen, so no leakage. Imputing before the split would leak test information into the mean." },
+
+  { mock:true, topic:"Forecasting", difficulty:"medium", type:"single",
+    scenario:"A retail company predicts next-day demand across stores using three years of daily sales. The data scientist trains on the first two and a half years and reserves the most recent six months as the test set before evaluating.",
+    question:"Is the proposed methodology RIGHT or WRONG?",
+    options:[
+      {t:"RIGHT \u2013 Using past data to predict future observations respects the temporal structure of forecasting problems and provides a realistic evaluation.", c:true},
+      {t:"WRONG \u2013 Using several years of historical data will capture old market tendencies that no longer hold, reducing predictive performance."},
+      {t:"WRONG \u2013 It is not possible to train a single model to predict sales for multiple products across different stores at the same time."},
+      {t:"WRONG \u2013 The train/test ratio is inappropriate, as predicting six months ahead is not feasible with only two and a half years of data."}
+    ],
+    exp:"Forecasting must respect time order: train on the past, test on the future. This split mimics real life and avoids leaking future data into training." },
+
+  { mock:true, topic:"Transparency", difficulty:"medium", type:"single",
+    scenario:"A researcher runs a working-memory experiment. After collecting data, reaction time (not the planned accuracy measure) shows a significant difference between conditions. They revise the introduction to present reaction time as the primary dependent variable and submit the paper.",
+    question:"Which threat to transparency does this best illustrate, and how should it be handled?",
+    options:[
+      {t:"Low replicability; the researcher should collect a new sample before reporting any reaction-time result."},
+      {t:"P-hacking; the researcher should report only the planned accuracy analysis and omit reaction time."},
+      {t:"Measurement error; the researcher should re-calibrate the reaction-time task before reporting results."},
+      {t:"HARKing; the researcher should report reaction time as exploratory and note it was not pre-specified.", c:true}
+    ],
+    exp:"Rewriting the hypothesis after seeing the results = HARKing. Exploratory findings are allowed but must be reported honestly as exploratory, not as if pre-specified." },
+
+  { mock:true, topic:"Academic writing", difficulty:"hard", type:"single",
+    scenario:"An adapted introduction excerpt on P-centers mentions: perceptual centers, rhythmic 'beats', syllable structure, timing regularities, speech perception, auditory processing, experimental methods (rhythm adjustment, PCR), their efficiency/accuracy, and methodological implications for experimental design.",
+    question:"What is the main problem with this passage?",
+    options:[
+      {t:"It overemphasises the role of experimental methods in measuring p-centers across studies."},
+      {t:"It shifts attention toward broader methodological issues without linking them to a central focus."},
+      {t:"It places too much emphasis on how syllable structure influences speech rhythm perception outcomes."},
+      {t:"It discusses several related topics without clearly establishing a single research focus.", c:true}
+    ],
+    exp:"The paragraph states many correct things but never converges on one clear research gap/focus. A good introduction leads the reader toward a single focus." },
+
+  { mock:true, topic:"Data leakage", difficulty:"hard", type:"single",
+    scenario:"A machine-learning engineer building a house-price model applies a preprocessing step that transforms all numerical features into standardized z-scores using the dataset mean and standard deviation. She THEN splits the data into training and test sets, trains the regression model, and evaluates.",
+    question:"Is the proposed methodology RIGHT or WRONG?",
+    options:[
+      {t:"RIGHT \u2013 Standardization can improve model training by placing all numerical features on a comparable scale."},
+      {t:"WRONG \u2013 Numerical variables should never be standardized because it removes the original units of measurement."},
+      {t:"WRONG \u2013 Standardization parameters should be computed only on the training set and then applied to the test set.", c:true},
+      {t:"WRONG \u2013 The test set should be standardized independently using its own mean and standard deviation to ensure fairness during evaluation."}
+    ],
+    exp:"TRAP: standardizing BEFORE the split uses test-set statistics → data leakage → WRONG. The 'RIGHT' option is a true statement in general but not why this is wrong. Fit mean/SD on training only, then apply to test." },
+
+  { mock:true, topic:"Academic writing", difficulty:"hard", type:"single",
+    scenario:"In a machine-translation introduction, sentences 3 and 4 begin: 'Stahlberg et al. (2007) explain that some languages...' and 'Vanmassenhove et al. (2018) demonstrated that...'. The paragraph is about gender bias in MT, not about the researchers.",
+    question:"Which common writing error does this best illustrate?",
+    options:[
+      {t:"The information does not belong in an introduction at all."},
+      {t:"There are too many sources used in sentence 1."},
+      {t:"The authors use too many concrete examples, which are inappropriate in academic texts."},
+      {t:"The source supporting sentence 3 is too old to be used."},
+      {t:"Sentences 3 and 4 use narrative citations (author names in the sentence) when the ideas \u2014 not the authors \u2014 matter, so parenthetical citations should have been used.", c:true}
+    ],
+    exp:"Use narrative citations only when the author matters. Here the idea matters, so the sources should be parenthetical at the end of the claim, not the subject of the sentence." },
+
+  /* ---------- BONUS PRACTICE (from your notes, same format/difficulty) ---------- */
+  { topic:"Within vs between", difficulty:"easy", type:"single",
+    scenario:"Each participant completes a memory test once in silence and once with background noise.",
+    question:"Which design and test apply?",
+    options:[
+      {t:"Between-subjects; independent-samples t-test"},
+      {t:"Within-subjects; paired-samples t-test", c:true},
+      {t:"Correlational; regression"},
+      {t:"Between-subjects; ANOVA"}
+    ],
+    exp:"Same participants in all conditions = within-subjects → paired-samples t-test. Counterbalancing is also needed (order effects)." },
+
+  { topic:"Mixed models", difficulty:"medium", type:"single",
+    scenario:"Each of 40 participants responds to 100 trials; condition varies within each participant and you suspect people are affected differently by the condition.",
+    question:"Which formula is most appropriate?",
+    options:[
+      {t:"outcome ~ condition"},
+      {t:"outcome ~ condition + (1 | participant)"},
+      {t:"outcome ~ condition + (1 + condition | participant)", c:true},
+      {t:"outcome ~ (1 | trial)"}
+    ],
+    exp:"Repeated trials per person → random intercept; condition varies within person and its effect differs across people → random slope: (1 + condition | participant)." },
+
+  { topic:"Power", difficulty:"medium", type:"multi",
+    question:"Which of the following INCREASE statistical power? Select all that apply.",
+    options:[
+      {t:"Increasing the sample size", c:true},
+      {t:"A larger true effect size", c:true},
+      {t:"Less variability in the data", c:true},
+      {t:"A larger alpha (e.g., .10 instead of .05)", c:true},
+      {t:"Reducing the number of participants"}
+    ],
+    exp:"Power = 1 − β rises with bigger N, bigger real effect, lower variability, and larger α. Fewer participants lowers power." },
+
+  { topic:"Errors", difficulty:"easy", type:"single",
+    question:"A study concludes there is NO effect of a drug, but in reality the drug does work. This is:",
+    options:[
+      {t:"A Type I error (false positive)"},
+      {t:"A Type II error (false negative)", c:true},
+      {t:"A confound"},
+      {t:"P-hacking"}
+    ],
+    exp:"Missing a real effect = false negative = Type II error (β). A Type I error is finding an effect that isn't there." },
+
+  { topic:"Confounds", difficulty:"easy", type:"single",
+    scenario:"To test whether noise affects reading, Group A reads easy texts in silence and Group B reads difficult texts with noise. Group B performs worse.",
+    question:"What is the main problem?",
+    options:[
+      {t:"Demand characteristics"},
+      {t:"Text difficulty is a confound", c:true},
+      {t:"Order effects"},
+      {t:"Low power"}
+    ],
+    exp:"Text difficulty varies with the IV (noise) and influences the DV, so you can't tell whether noise or difficulty caused the result → confound." },
+
+  { topic:"Data leakage", difficulty:"hard", type:"single",
+    scenario:"A model is built from a Fitbit dataset of 30 participants, each providing 20 recordings. The recordings are randomly split 80/20 into train and test.",
+    question:"What is wrong and how should it be fixed?",
+    options:[
+      {t:"Nothing is wrong; random splitting is always correct."},
+      {t:"The model can learn participant-specific patterns that leak across sets; split at the participant (group) level instead.", c:true},
+      {t:"20 recordings per participant is too few, so no model can be trained."},
+      {t:"Self-reported labels are subjective, so the data cannot be used."}
+    ],
+    exp:"With many recordings per person, a random split puts the same person in train and test → the model recognises the person, not the pattern. Use a group split: all of one person's data in train OR test." },
+
+  { topic:"SMOTE / imbalance", difficulty:"medium", type:"single",
+    scenario:"To handle class imbalance for a rare disease, a researcher applies SMOTE to generate synthetic minority cases and THEN splits into train and test.",
+    question:"Is this correct?",
+    options:[
+      {t:"Correct \u2013 SMOTE creates new, non-duplicate cases so order does not matter."},
+      {t:"Wrong \u2013 SMOTE learns from the whole dataset (incl. test) before the split → data leakage; apply it after splitting, on training only.", c:true},
+      {t:"Wrong \u2013 SMOTE can never be used for medical data."},
+      {t:"Correct \u2013 because the classes are now perfectly balanced."}
+    ],
+    exp:"Even synthetic points are interpolated using neighbours; doing it before the split uses test-set structure → leakage. Split first, SMOTE on training only." },
+
+  { topic:"Metrics", difficulty:"medium", type:"single",
+    scenario:"A deadly disease must not be missed; undetected cases are dangerous.",
+    question:"Which metric should be prioritised, and on a strongly imbalanced set, what should you optimise in a grid search?",
+    options:[
+      {t:"Specificity; optimise accuracy"},
+      {t:"Precision; optimise AUC-ROC"},
+      {t:"Sensitivity/recall; optimise F1 (or Fβ), not accuracy or sensitivity alone", c:true},
+      {t:"Accuracy; optimise accuracy"}
+    ],
+    exp:"To avoid underdiagnosis you care about sensitivity (recall). But optimising sensitivity alone is a trap (predict everyone positive). On imbalanced data optimise F1/Fβ; accuracy is misleading." },
+
+  { topic:"Forecasting", difficulty:"hard", type:"single",
+    scenario:"A random forest is trained (with time-series-split CV) to forecast a signal that keeps rising above the training range.",
+    question:"What happens, and what is a valid fix?",
+    options:[
+      {t:"It tracks the rising values perfectly; no fix needed."},
+      {t:"It goes flat because trees average past leaf values and cannot extrapolate; fix by differencing/detrending or XGBoost with booster=gblinear.", c:true},
+      {t:"It oscillates randomly; fix by adding more trees."},
+      {t:"It falls steadily; fix by increasing tree depth."}
+    ],
+    exp:"Decision-tree ensembles output averages of seen values, so predictions flatten once the signal exceeds the training range. Predict differences, detrend, or use a linear-extrapolating booster." },
+
+  { topic:"Target leakage", difficulty:"hard", type:"single",
+    scenario:"A psychologist builds a 'depression score' target by averaging certain survey questions, then trains a regression using ALL survey responses (including those questions) as input features.",
+    question:"What is the main methodological problem?",
+    options:[
+      {t:"Depression is categorical, so regression is invalid."},
+      {t:"The target is a mathematical combination of input features that are kept as inputs, so the model just reverse-engineers the target (target leakage / circular reasoning).", c:true},
+      {t:"Survey data is too subjective to model."},
+      {t:"Averaging adds too much uncertainty; summing would be better."}
+    ],
+    exp:"Same issue as predicting cluster labels from the variables that made them. Fix: drop the variables used to build the target and predict from the rest." },
+
+  { topic:"Factorial / ANOVA", difficulty:"medium", type:"single",
+    scenario:"An experiment manipulates noise (silence/background/loud) AND task difficulty (easy/difficult) and measures reaction time.",
+    question:"What design is this and what analysis fits?",
+    options:[
+      {t:"Within-subjects; paired t-test"},
+      {t:"Factorial design; factorial ANOVA (main effects + interaction)", c:true},
+      {t:"Correlational; regression with one predictor"},
+      {t:"Between-subjects; independent t-test"}
+    ],
+    exp:"Two manipulated IVs = factorial design → factorial ANOVA, which gives main effects of each factor plus their interaction." },
+
+  { topic:"Method sections", difficulty:"easy", type:"single",
+    question:"Which sentence is misplaced in the PARTICIPANTS subsection of a method section?",
+    options:[
+      {t:"38 undergraduates (35 male, 3 female), aged 17\u201328, were recruited from campus."},
+      {t:"Participants received course credit for participation."},
+      {t:"This was a within-subjects design.", c:true},
+      {t:"Participants were randomly assigned to one of the two conditions."}
+    ],
+    exp:"Design type ('within-subjects') belongs in the Experimental Design subsection, not in Participants." },
+
+  { topic:"Literature review", difficulty:"medium", type:"single",
+    question:"Which paragraph reflects SYNTHESIS rather than a summary?",
+    options:[
+      {t:"Smith studied X. Jones studied Y. Brown studied Z."},
+      {t:"Smith found A. Additionally, Jones found B. Furthermore, Brown found C."},
+      {t:"Across studies, background noise disrupts cognitive performance, but the affected outcome depends on the task: some show memory effects, others attention or reading-speed effects (Smith 2019; Jones 2021).", c:true},
+      {t:"There are many studies about noise and cognition."}
+    ],
+    exp:"Synthesis organises sources by ideas and shows agreement/contrast (the 'dinner party' — why the guests are together), instead of listing one source at a time." },
+
+  /* ---------- ML PITFALLS (Lones 2024) — mock-exam writing style ---------- */
+  { pitfalls:true, topic:"Data leakage", difficulty:"medium", type:"single",
+    scenario:"A researcher computes the mean and standard deviation of every feature using the entire dataset, standardizes all rows into z-scores, and then splits the data into training and test sets before training the model.",
+    question:"Is the proposed methodology RIGHT or WRONG? Select the correct answer and justification.",
+    options:[
+      {t:"WRONG \u2013 Scaling parameters (mean/SD) must be computed on the training set only and then applied to the test set; using the whole dataset leaks test information.", c:true},
+      {t:"RIGHT \u2013 Standardizing before splitting guarantees both sets share the same scale, which is required for fair evaluation."},
+      {t:"WRONG \u2013 Standardization should never be used; models should always be trained on raw values."},
+      {t:"RIGHT \u2013 Because the test set is still held out during training, no leakage can occur."}
+    ],
+    exp:"Common leakage route: computing scaling stats from the whole dataset. Fit mean/range/variance on the TRAINING split only, then map onto the test set." },
+
+  { pitfalls:true, topic:"Data leakage", difficulty:"hard", type:"single",
+    scenario:"To reduce dimensionality, an analyst selects the features most correlated with the target using the full dataset, then splits into train/test, trains, and evaluates.",
+    question:"Is the proposed methodology RIGHT or WRONG?",
+    options:[
+      {t:"WRONG \u2013 Feature selection is part of model training and must use the training data only; doing it on the full dataset is data leakage.", c:true},
+      {t:"RIGHT \u2013 Selecting features on all data ensures the most informative features are kept for both sets."},
+      {t:"WRONG \u2013 PCA should always have been used instead of correlation-based selection."},
+      {t:"RIGHT \u2013 Correlation-based selection cannot leak because it does not look at the test labels directly."}
+    ],
+    exp:"Feature selection and dimensionality reduction (incl. PCA) are part of model training. In cross-validation they must be redone inside each fold using only that fold's training split." },
+
+  { pitfalls:true, topic:"Evaluation", difficulty:"medium", type:"single",
+    scenario:"A researcher augments an image dataset (rotations, flips, crops) to increase its size, and then randomly splits the augmented data into training and test sets.",
+    question:"Is the proposed methodology RIGHT or WRONG?",
+    options:[
+      {t:"WRONG \u2013 Augmenting before splitting lets near-identical variants of training images leak into the test set; augment ONLY the training split, after splitting.", c:true},
+      {t:"RIGHT \u2013 More data always improves generalization, so augmenting first is best."},
+      {t:"WRONG \u2013 Image data should never be augmented."},
+      {t:"RIGHT \u2013 As long as the split is random, leakage cannot occur."}
+    ],
+    exp:"If augmentation is applied globally before splitting, variants of the same image land in both sets and the test score is inflated. Augment after splitting, training set only." },
+
+  { pitfalls:true, topic:"Time series", difficulty:"medium", type:"single",
+    scenario:"To forecast energy demand, a data scientist randomly shuffles the time-series rows, splits them 80/20, and evaluates with standard k-fold cross-validation.",
+    question:"Is the proposed methodology RIGHT or WRONG?",
+    options:[
+      {t:"WRONG \u2013 Random splits and standard k-fold cause look-ahead bias (future leaks into the past); use temporal splits / blocked cross-validation.", c:true},
+      {t:"RIGHT \u2013 Random splitting maximizes the data available for training."},
+      {t:"WRONG \u2013 Time series cannot be modelled with machine learning at all."},
+      {t:"RIGHT \u2013 k-fold cross-validation always prevents overfitting, including for time series."}
+    ],
+    exp:"Time order matters. Standard k-fold puts later data in training folds used to predict earlier test data = look-ahead bias. Use blocked/temporal CV and split before any data-dependent preprocessing." },
+
+  { pitfalls:true, topic:"Sequential overfitting", difficulty:"medium", type:"single",
+    scenario:"An analyst checks performance on the test set after every hyperparameter change and keeps whichever configuration scores best on it.",
+    question:"Which pitfall is this, and how should it be handled?",
+    options:[
+      {t:"Sequential overfitting (over-hyping); use a separate validation set for all tuning and access the test set exactly once, at the end.", c:true},
+      {t:"Class imbalance; fix it with resampling."},
+      {t:"The No Free Lunch theorem; fix it by trying more models."},
+      {t:"Nothing \u2013 it is fine because the test set is never used to update model parameters."}
+    ],
+    exp:"Repeatedly tuning against the test set leaks information into model selection, so the test set gradually becomes part of training. Use a validation set; test once at the very end." },
+
+  { pitfalls:true, topic:"Metrics", difficulty:"easy", type:"single",
+    scenario:"A dataset is 90% Class A and 10% Class B. A model reports 90% classification accuracy.",
+    question:"What is the problem and the better choice of metric?",
+    options:[
+      {t:"A dummy model that always predicts Class A also scores 90%; on imbalanced data report F1, Cohen's Kappa, or MCC.", c:true},
+      {t:"90% accuracy proves the model is excellent."},
+      {t:"Accuracy is always the best metric regardless of class balance."},
+      {t:"Switch to RMSE, which is designed for imbalanced classification."}
+    ],
+    exp:"Accuracy is deceptive under imbalance. Use class-insensitive metrics (F1, Cohen's Kappa, MCC) and report precision/recall for domain-critical tasks." },
+
+  { pitfalls:true, topic:"Model choice", difficulty:"medium", type:"single",
+    question:"According to the pitfalls guide, which statement is correct?",
+    options:[
+      {t:"Tree-based ensembles (e.g., random forests) often outperform deep learning on tabular data.", c:true},
+      {t:"Deep learning is universally optimal for every type of problem."},
+      {t:"Transformers always outperform simple models on time-series forecasting."},
+      {t:"Once deep learning is available, simpler models should never be used."}
+    ],
+    exp:"No Free Lunch theorem: no model is best for everything. Tree ensembles beat deep nets on tabular data; transformers often underperform simple models on time-series forecasting." },
+
+  { pitfalls:true, topic:"Evaluation", difficulty:"hard", type:"single",
+    scenario:"A medical dataset contains multiple rows per patient. The rows are shuffled and split randomly into cross-validation folds.",
+    question:"Is the proposed methodology RIGHT or WRONG?",
+    options:[
+      {t:"WRONG \u2013 All rows from one patient must stay in the same fold (grouped/stratified folds); otherwise the model recognizes the patient rather than the pattern \u2192 leakage.", c:true},
+      {t:"RIGHT \u2013 Shuffling rows ensures each fold is representative of the population."},
+      {t:"WRONG \u2013 Medical data can never be used in cross-validation."},
+      {t:"RIGHT \u2013 Using more folds automatically removes any leakage."}
+    ],
+    exp:"When one subject contributes many rows, keep all of that subject's rows in the same fold (grouped/stratified CV) to avoid subject-level leakage." },
+
+  { pitfalls:true, topic:"Evaluation", difficulty:"medium", type:"single",
+    question:"You optimize hyperparameters AND want an unbiased performance estimate using cross-validation. What should you use?",
+    options:[
+      {t:"Nested (double) cross-validation: an inner loop for tuning and an outer loop for evaluation.", c:true},
+      {t:"A single k-fold loop reused for both tuning and evaluation."},
+      {t:"Leave-one-out cross-validation only, with no tuning loop."},
+      {t:"No cross-validation \u2013 a single split is sufficient when tuning."}
+    ],
+    exp:"Nested CV isolates hyperparameter tuning (inner loop) from evaluation (outer loop), preventing the test folds from being overfit during tuning." },
+
+  { pitfalls:true, topic:"Model comparison", difficulty:"medium", type:"single",
+    scenario:"A researcher claims their model is better because its accuracy of 92% exceeds the 90% reported in a previously published paper.",
+    question:"Is this a fair comparison?",
+    options:[
+      {t:"No \u2013 different splits, class balance, and tuning make raw published numbers incomparable; re-implement all models, tune them equally, run identical splits, and use statistical tests.", c:true},
+      {t:"Yes \u2013 a higher reported number always means a better model."},
+      {t:"Yes \u2013 as long as both papers used accuracy as the metric."},
+      {t:"No \u2013 because a 2% difference can never be important under any circumstances."}
+    ],
+    exp:"A bigger number alone is unscientific: differences may come from data partitioning, imbalance, or tuning. Compare under identical conditions with significance testing and meaningful baselines." },
+
+  { pitfalls:true, topic:"Statistics", difficulty:"hard", type:"single",
+    question:"Which statistical tests does the guide recommend for (a) comparing two classifiers' per-sample labels on the SAME test set, and (b) comparing two algorithms across many runs without assuming normality?",
+    options:[
+      {t:"(a) McNemar's test; (b) Mann-Whitney U test.", c:true},
+      {t:"Student's t-test for both, because it is always valid."},
+      {t:"Bonferroni correction for both."},
+      {t:"Cohen's d for both."}
+    ],
+    exp:"McNemar's test compares two label vectors on the same test set; Mann-Whitney U is a non-parametric (no-normality) comparison of distributions, safer than the t-test. Bonferroni corrects for multiple comparisons; Cohen's d is an effect size." },
+
+  { pitfalls:true, topic:"Statistics", difficulty:"medium", type:"single",
+    scenario:"On a very large dataset, a tiny difference between two models is statistically significant (p < .05).",
+    question:"What should the researcher also report?",
+    options:[
+      {t:"Effect size (e.g., Cohen's d or the KS statistic) \u2013 statistical significance is not the same as practical importance, especially with large N.", c:true},
+      {t:"Nothing else \u2013 a low p-value already proves practical importance."},
+      {t:"Only the accuracy on the training set."},
+      {t:"Only the number of folds used."}
+    ],
+    exp:"With large N, minute, meaningless differences can be statistically significant. Report effect size alongside significance to show real-world impact." },
+
+  { pitfalls:true, topic:"Data leakage", difficulty:"hard", type:"multi",
+    question:"Which of the following cause data leakage? Select all that apply.",
+    options:[
+      {t:"Standardizing using the mean/SD of the whole dataset before splitting.", c:true},
+      {t:"Performing feature selection on the entire dataset before splitting.", c:true},
+      {t:"Applying data augmentation before splitting off the test set.", c:true},
+      {t:"Putting different rows of the same subject in both train and test.", c:true},
+      {t:"Randomly splitting time-series rows across train and test.", c:true},
+      {t:"Computing scaling parameters from the training set only and applying them to the test set."}
+    ],
+    exp:"All listed routes leak test information EXCEPT the last one \u2014 fitting scaling on training only and applying to test is the correct, leak-free approach." },
+
+  { pitfalls:true, topic:"Spurious correlation", difficulty:"medium", type:"single",
+    scenario:"A model classifies tanks with high test accuracy but fails in deployment; investigation shows it had learned to detect sunny vs cloudy sky backgrounds rather than the tanks.",
+    question:"What does this illustrate?",
+    options:[
+      {t:"A spurious correlation (red herring): a feature correlated with the target but without semantic meaning.", c:true},
+      {t:"Class imbalance in the training data."},
+      {t:"The No Free Lunch theorem."},
+      {t:"Sequential overfitting of the test set."}
+    ],
+    exp:"The classic 'tank problem'. Complex models can memorize meaningless shortcuts that correlate with the target in the training sample. Inspect models (XAI) to verify they use meaningful features." },
+
+  { pitfalls:true, topic:"Data understanding", difficulty:"easy", type:"single",
+    question:"During exploratory data analysis (EDA), which practice does the guide recommend?",
+    options:[
+      {t:"Explore the training data, but avoid looking closely at the test data so insights don't leak into model design.", c:true},
+      {t:"Inspect the test data thoroughly to design better features."},
+      {t:"Combine train and test before EDA to get the complete picture."},
+      {t:"Skip EDA entirely and train the model immediately."}
+    ],
+    exp:"Looking closely at test data lets conscious/unconscious assumptions leak into the design. Assumptions from EDA may inform training only \u2014 never the test partition." },
+
+  { pitfalls:true, topic:"Data cleaning", difficulty:"easy", type:"single",
+    question:"When should outliers be deleted, according to the guide?",
+    options:[
+      {t:"Only when they are clearly recording errors or noise (e.g., a negative age); valid natural extremes must be preserved.", c:true},
+      {t:"Always delete the top and bottom 5% of every feature."},
+      {t:"Never delete any data point under any circumstances."},
+      {t:"Delete any value far from the mean, regardless of cause."}
+    ],
+    exp:"Distinguish recording errors (delete) from valid natural extremes (keep). Removing genuine extremes throws away real systemic variation." },
+
+  { pitfalls:true, topic:"Evaluation", difficulty:"medium", type:"single",
+    scenario:"A model uses random weight initialization (it is stochastic). A single test run gives 88% accuracy.",
+    question:"What is the best practice for reporting performance?",
+    options:[
+      {t:"Evaluate multiple times (cross-validation or repeated resampling) and report a measure of spread (std dev or 95% CI), not a single number.", c:true},
+      {t:"Trust the single run because the test set is fixed."},
+      {t:"Report only the best score out of many runs."},
+      {t:"Keep enlarging the test set until the score converges to a single value."}
+    ],
+    exp:"Stochastic/unstable models vary across seeds; a single run is unreliable. Use CV or repeated resampling and report variability (std dev / 95% CI)." },
+
+  /* ===================== TERM TEST — every concept (balanced options, scientific wording) ===================== */
+  { term:true, topic:"Experiment basics", difficulty:"easy", type:"single",
+    question:"A behavioural experiment is best defined as a study that:",
+    options:[
+      {t:"records naturally occurring variables and quantifies their association."},
+      {t:"manipulates an independent variable to measure its effect on behaviour.", c:true},
+      {t:"collects structured self-report data under controlled conditions."},
+      {t:"observes participants without intervening in any variable."}
+    ], exp:"Manipulate an IV and measure its effect on behaviour — the goal is causal inference." },
+  { term:true, topic:"Experiment basics", difficulty:"easy", type:"single",
+    question:"In an experiment, the independent variable (IV) is the variable that is:",
+    options:[
+      {t:"recorded as the measured outcome of each condition."},
+      {t:"held constant to eliminate its influence on results."},
+      {t:"used to randomly allocate participants to the groups."},
+      {t:"deliberately manipulated or compared across conditions.", c:true}
+    ], exp:"IV = the manipulated/compared factor; in regression it is called the predictor." },
+  { term:true, topic:"Experiment basics", difficulty:"easy", type:"single",
+    question:"The dependent variable (DV) is:",
+    options:[
+      {t:"the outcome that is measured and analysed.", c:true},
+      {t:"the factor the experimenter manipulates."},
+      {t:"the rule used to assign conditions."},
+      {t:"the predictor variable entered into a regression model."}
+    ], exp:"DV = the measured outcome (e.g., reaction time, accuracy)." },
+  { term:true, topic:"Design types", difficulty:"medium", type:"single",
+    question:"A correlational design is characterised by:",
+    options:[
+      {t:"manipulating an IV and measuring a DV."},
+      {t:"randomly assigning participants to separate conditions."},
+      {t:"measuring existing variables without manipulation.", c:true},
+      {t:"manipulating two independent variables together."}
+    ], exp:"Correlational = measure naturally occurring variables; no manipulation, so no causal claim." },
+  { term:true, topic:"Design types", difficulty:"medium", type:"single",
+    question:"A quasi-experiment is one in which groups:",
+    options:[
+      {t:"are formed by strict random assignment to conditions."},
+      {t:"differ on a factor that cannot be randomly assigned.", c:true},
+      {t:"receive no manipulation and no measurement."},
+      {t:"are tested repeatedly in counterbalanced order."}
+    ], exp:"Quasi-experiment = comparison without clean random assignment (e.g., self-selected groups)." },
+  { term:true, topic:"Design types", difficulty:"easy", type:"single",
+    question:"A between-subjects design is one in which:",
+    options:[
+      {t:"the same participants complete every condition."},
+      {t:"every participant is measured on two occasions."},
+      {t:"participants are matched on traits and tested repeatedly."},
+      {t:"each condition is completed by different participants.", c:true}
+    ], exp:"Between-subjects = different people per condition; no order effects, needs a larger sample." },
+  { term:true, topic:"Design types", difficulty:"easy", type:"single",
+    question:"A within-subjects design is one in which:",
+    options:[
+      {t:"the same participants complete all conditions.", c:true},
+      {t:"different participants complete each condition."},
+      {t:"participants are randomised into two groups."},
+      {t:"only a single condition is ever administered."}
+    ], exp:"Within-subjects = same people in all conditions; higher power but risks order effects." },
+  { term:true, topic:"Design types", difficulty:"medium", type:"single",
+    question:"A factorial design is one that:",
+    options:[
+      {t:"uses a single IV with exactly two levels."},
+      {t:"measures variables without manipulating them."},
+      {t:"manipulates two or more IVs simultaneously.", c:true},
+      {t:"tests one group before and after treatment."}
+    ], exp:"Factorial = >=2 IVs; analysed with factorial ANOVA (main effects + interaction)." },
+  { term:true, topic:"Design terms", difficulty:"medium", type:"single",
+    question:"In a factorial design, an interaction occurs when:",
+    options:[
+      {t:"both factors produce identical effects that simply add together."},
+      {t:"one factor's effect depends on another factor's level.", c:true},
+      {t:"neither factor influences the dependent variable."},
+      {t:"the factors are measured rather than manipulated."}
+    ], exp:"Interaction = the effect of one IV changes across the levels of another IV." },
+  { term:true, topic:"Design terms", difficulty:"easy", type:"single",
+    question:"The 'conditions' in an experiment are:",
+    options:[
+      {t:"the outcomes recorded from participants."},
+      {t:"the demographic features of the sample."},
+      {t:"the statistical assumptions the chosen test requires."},
+      {t:"the levels of the manipulated independent variable.", c:true}
+    ], exp:"Conditions = the levels of the IV (e.g., silence / background / loud)." },
+  { term:true, topic:"Design terms", difficulty:"easy", type:"single",
+    question:"Filler items are included in a design in order to:",
+    options:[
+      {t:"disguise the manipulation from participants.", c:true},
+      {t:"serve as the study's main outcome measure."},
+      {t:"introduce a confound between conditions."},
+      {t:"increase the number of participants tested."}
+    ], exp:"Fillers hide the manipulation and reduce strategic responding." },
+  { term:true, topic:"Design terms", difficulty:"medium", type:"single",
+    question:"Demand characteristics arise when participants:",
+    options:[
+      {t:"differ systematically between conditions on a key trait."},
+      {t:"experience conditions in a fixed order."},
+      {t:"infer the hypothesis and adjust their behaviour.", c:true},
+      {t:"are unevenly distributed across the classes."}
+    ], exp:"Demand characteristics = participants guess the aim; counter with fillers, cover stories, blinding." },
+  { term:true, topic:"Validity", difficulty:"medium", type:"single",
+    question:"A confound is a variable that:",
+    options:[
+      {t:"is unrelated to both the IV and the DV."},
+      {t:"varies with the IV and also affects the DV.", c:true},
+      {t:"is the outcome the study sets out to measure."},
+      {t:"is deliberately held constant by the design."}
+    ], exp:"Confound = co-varies with the IV and influences the DV, giving an alternative explanation." },
+  { term:true, topic:"Validity", difficulty:"medium", type:"single",
+    question:"Which set of techniques is used to CONTROL confounds?",
+    options:[
+      {t:"HARKing, p-hacking, and selective reporting."},
+      {t:"Standardising every feature before the data is split."},
+      {t:"Reporting accuracy on an imbalanced dataset."},
+      {t:"Randomisation, counterbalancing, and matching.", c:true}
+    ], exp:"Control confounds via randomisation, counterbalancing, matched stimuli, and control conditions." },
+  { term:true, topic:"Order effects", difficulty:"medium", type:"single",
+    question:"Order effects in within-subjects designs include:",
+    options:[
+      {t:"practice, fatigue, and carryover effects.", c:true},
+      {t:"Type I and Type II error rates."},
+      {t:"precision, recall, and specificity."},
+      {t:"leakage, overfitting, and class imbalance."}
+    ], exp:"Order effects: practice (improve), fatigue (worsen), carryover (one condition affects the next)." },
+  { term:true, topic:"Order effects", difficulty:"easy", type:"single",
+    question:"Counterbalancing controls order effects by:",
+    options:[
+      {t:"equalising the number of labels in each class of the dataset."},
+      {t:"removing extreme values before analysis."},
+      {t:"varying the sequence of conditions across participants.", c:true},
+      {t:"adding unrelated filler trials to the task."}
+    ], exp:"Counterbalancing distributes condition order (e.g., Latin squares) so it does not bias results." },
+  { term:true, topic:"Hypotheses", difficulty:"easy", type:"single",
+    question:"The null hypothesis (H0) states that:",
+    options:[
+      {t:"the observed effect lies in the predicted direction."},
+      {t:"there is no effect, difference, or relationship.", c:true},
+      {t:"the true effect size is large."},
+      {t:"the sampling distribution is normal."}
+    ], exp:"H0 = no effect/difference; H1 = an effect exists. You never 'prove' H0." },
+  { term:true, topic:"Hypotheses", difficulty:"medium", type:"single",
+    question:"A directional (one-tailed) hypothesis:",
+    options:[
+      {t:"predicts a difference but leaves its direction unspecified."},
+      {t:"asserts that no effect is present."},
+      {t:"cannot be evaluated statistically."},
+      {t:"specifies the predicted direction of the effect.", c:true}
+    ], exp:"Directional = states the direction; non-directional = predicts a difference of unspecified direction." },
+  { term:true, topic:"Significance", difficulty:"medium", type:"single",
+    question:"The significance level alpha (α) is the probability of:",
+    options:[
+      {t:"a Type I error (a false positive).", c:true},
+      {t:"a Type II error (a false negative)."},
+      {t:"the null hypothesis being true."},
+      {t:"detecting a genuine effect."}
+    ], exp:"α = the false-positive (Type I) error rate, conventionally .05." },
+  { term:true, topic:"Errors", difficulty:"easy", type:"single",
+    question:"A Type I error is:",
+    options:[
+      {t:"a false negative — failing to detect a genuine effect."},
+      {t:"selecting an inappropriate statistical test."},
+      {t:"a false positive — detecting an absent effect.", c:true},
+      {t:"rejecting an otherwise well-fitting model."}
+    ], exp:"Type I = false positive (α). Type II = false negative (β)." },
+  { term:true, topic:"Errors", difficulty:"easy", type:"single",
+    question:"A Type II error is:",
+    options:[
+      {t:"a false positive — flagging an absent effect."},
+      {t:"a false negative — missing a real effect.", c:true},
+      {t:"using a metric unsuited to the data."},
+      {t:"overfitting the model to the training set."}
+    ], exp:"Type II (β) = failing to detect an effect that is genuinely present." },
+  { term:true, topic:"Power", difficulty:"medium", type:"single",
+    question:"Statistical power is the probability of:",
+    options:[
+      {t:"incorrectly rejecting a true null (α)."},
+      {t:"obtaining a non-significant result by chance."},
+      {t:"estimating the population effect size exactly."},
+      {t:"correctly detecting a true effect (1 − β).", c:true}
+    ], exp:"Power = 1 − β; it rises with larger N, larger true effect, lower variability, and larger α." },
+  { term:true, topic:"Effect size", difficulty:"medium", type:"single",
+    question:"An effect size (e.g., Cohen's d, η²) quantifies:",
+    options:[
+      {t:"the magnitude of an effect.", c:true},
+      {t:"whether a result is statistically significant."},
+      {t:"the probability that the null is true."},
+      {t:"the number of participants required."}
+    ], exp:"Effect size = how large the effect is; p-values do not measure magnitude." },
+  { term:true, topic:"p-value", difficulty:"hard", type:"single",
+    question:"A p-value is the probability of:",
+    options:[
+      {t:"the null hypothesis being true given the observed data."},
+      {t:"the alternative hypothesis being true."},
+      {t:"data this extreme, assuming the null is true.", c:true},
+      {t:"having selected an adequate sample size."}
+    ], exp:"p = P(data this extreme | H0). It is NOT the probability that H0 is true." },
+  { term:true, topic:"Tests", difficulty:"easy", type:"single",
+    question:"An independent-samples t-test compares:",
+    options:[
+      {t:"one group measured on two occasions."},
+      {t:"two separate groups on one continuous outcome.", c:true},
+      {t:"three or more groups simultaneously."},
+      {t:"a continuous outcome against several simultaneous predictors."}
+    ], exp:"Independent t-test = two between-subjects groups; paired t-test = same people twice." },
+  { term:true, topic:"Tests", difficulty:"easy", type:"single",
+    question:"A paired-samples t-test compares:",
+    options:[
+      {t:"two independently sampled groups."},
+      {t:"four or more experimental conditions."},
+      {t:"an outcome predicted from many variables."},
+      {t:"one group measured under two conditions.", c:true}
+    ], exp:"Paired t-test = within-subjects comparison of two conditions." },
+  { term:true, topic:"Tests", difficulty:"easy", type:"single",
+    question:"ANOVA is typically used to compare:",
+    options:[
+      {t:"three or more groups or conditions.", c:true},
+      {t:"exactly two independent groups."},
+      {t:"an outcome from one continuous predictor."},
+      {t:"two observations from the same person."}
+    ], exp:"ANOVA = >2 conditions; factorial ANOVA handles >=2 IVs." },
+  { term:true, topic:"Mixed models", difficulty:"medium", type:"single",
+    question:"In a mixed model, a random intercept captures:",
+    options:[
+      {t:"how the condition effect varies by person."},
+      {t:"the fixed average effect of condition."},
+      {t:"each participant's own baseline level.", c:true},
+      {t:"the residual (unexplained) variance only."}
+    ], exp:"Random intercept = each participant's baseline; needs repeated observations per person." },
+  { term:true, topic:"Mixed models", difficulty:"medium", type:"single",
+    question:"In a mixed model, a random slope captures:",
+    options:[
+      {t:"differences only in each participant's baseline level."},
+      {t:"how the condition's effect differs across people.", c:true},
+      {t:"the single overall group mean."},
+      {t:"the class imbalance in the outcome."}
+    ], exp:"Random slope = the condition's effect varies by participant: (1 + condition | participant)." },
+  { term:true, topic:"Data leakage", difficulty:"medium", type:"single",
+    question:"Data leakage occurs when:",
+    options:[
+      {t:"a model is too simple to fit the data."},
+      {t:"the classes are unevenly represented."},
+      {t:"values in the data are missing completely at random."},
+      {t:"test-set information influences training.", c:true}
+    ], exp:"Leakage = test information enters training; the leading cause of models failing in deployment." },
+  { term:true, topic:"Splitting", difficulty:"medium", type:"single",
+    question:"The role of a validation set is to:",
+    options:[
+      {t:"guide tuning and model selection.", c:true},
+      {t:"provide the final unbiased performance estimate."},
+      {t:"fit the model's learnable parameters."},
+      {t:"supply synthetic minority-class samples."}
+    ], exp:"Validation set = for tuning/selection, so the test set stays untouched until the end." },
+  { term:true, topic:"Splitting", difficulty:"hard", type:"single",
+    question:"The multiplicity effect refers to:",
+    options:[
+      {t:"the presence of several manipulated independent variables."},
+      {t:"duplicate rows appearing in the dataset."},
+      {t:"repeated tests inflating false positives / overfitting.", c:true},
+      {t:"training across multiple GPUs at once."}
+    ], exp:"Many comparisons inflate overfitting/false positives (~1 in 20 at 95%)." },
+  { term:true, topic:"Data quality", difficulty:"easy", type:"single",
+    question:"'Garbage in, garbage out' means that:",
+    options:[
+      {t:"deleting all outliers raises accuracy."},
+      {t:"poor input data yields a faulty model.", c:true},
+      {t:"larger models always outperform small ones."},
+      {t:"the test set should be inspected first."}
+    ], exp:"Model quality is bounded by data quality." },
+  { term:true, topic:"Data quality", difficulty:"easy", type:"single",
+    question:"Exploratory data analysis (EDA) should be performed:",
+    options:[
+      {t:"on the entire dataset before it is ever split."},
+      {t:"only after final model evaluation."},
+      {t:"never, since it always risks bias."},
+      {t:"on the training data, not the test data.", c:true}
+    ], exp:"Explore the training data; closely inspecting test data leaks design insight." },
+  { term:true, topic:"Data cleaning", difficulty:"medium", type:"single",
+    question:"Outliers should be removed only when they:",
+    options:[
+      {t:"are genuine recording errors or noise.", c:true},
+      {t:"lie far from the mean for any reason."},
+      {t:"belong to the under-represented class."},
+      {t:"happen to appear in the held-out test set."}
+    ], exp:"Delete errors (e.g., negative age); keep valid natural extremes." },
+  { term:true, topic:"Data cleaning", difficulty:"medium", type:"single",
+    question:"Duplicate rows must be removed before splitting because they:",
+    options:[
+      {t:"always indicate that a measurement error occurred."},
+      {t:"raise the data's signal-to-noise ratio."},
+      {t:"can place identical cases in train and test.", c:true},
+      {t:"are required for data augmentation."}
+    ], exp:"Duplicates across train/test = leakage; purge them before splitting." },
+  { term:true, topic:"Small data", difficulty:"medium", type:"single",
+    question:"Transfer learning involves:",
+    options:[
+      {t:"interpolating new synthetic samples between neighbours."},
+      {t:"pretraining on large data, then fine-tuning.", c:true},
+      {t:"moving rows between train and test."},
+      {t:"discarding the majority class entirely."}
+    ], exp:"Transfer learning helps when your own labelled data are limited." },
+  { term:true, topic:"Small data", difficulty:"medium", type:"single",
+    question:"Data augmentation should be applied:",
+    options:[
+      {t:"to the whole dataset before splitting."},
+      {t:"to the held-out test set only."},
+      {t:"to no dataset under any circumstances."},
+      {t:"to the training set, after splitting.", c:true}
+    ], exp:"Augmenting before the split leaks training variants into the test set." },
+  { term:true, topic:"Foundation models", difficulty:"medium", type:"single",
+    question:"A benchmarking risk specific to foundation models is that:",
+    options:[
+      {t:"their pretraining data may include the test set.", c:true},
+      {t:"they are mathematically incapable of ever overfitting."},
+      {t:"they cannot be fine-tuned to new tasks."},
+      {t:"they are restricted to tabular data."}
+    ], exp:"Foundation models may have already seen benchmark test splits during pretraining." },
+  { term:true, topic:"Leakage routes", difficulty:"medium", type:"single",
+    question:"Standardisation (z-scoring) must compute its mean and SD from:",
+    options:[
+      {t:"the full dataset before any split."},
+      {t:"the test set considered on its own."},
+      {t:"the training set only.", c:true},
+      {t:"each individual row separately."}
+    ], exp:"Fit scaling parameters on training data only, then apply them to the test set." },
+  { term:true, topic:"Leakage routes", difficulty:"medium", type:"single",
+    question:"Feature selection and PCA should be treated as steps that are:",
+    options:[
+      {t:"applied to the complete dataset before splitting."},
+      {t:"fitted on training data, inside each CV fold.", c:true},
+      {t:"applied to the test set in isolation."},
+      {t:"unnecessary for every kind of model."}
+    ], exp:"Selecting features / computing PCA on the full dataset leaks test information." },
+  { term:true, topic:"Imbalance", difficulty:"easy", type:"single",
+    question:"Class imbalance means that:",
+    options:[
+      {t:"features lie on very different scales."},
+      {t:"the dataset contains too many features."},
+      {t:"the data form a temporal sequence."},
+      {t:"some classes have far fewer samples.", c:true}
+    ], exp:"Imbalance (e.g., 90/10) makes accuracy misleading; prefer F1/Kappa/MCC." },
+  { term:true, topic:"Imbalance", difficulty:"medium", type:"single",
+    question:"SMOTE addresses imbalance by:",
+    options:[
+      {t:"interpolating synthetic minority samples.", c:true},
+      {t:"duplicating each minority-class row exactly."},
+      {t:"rescaling features to unit variance."},
+      {t:"testing whether two group means differ."}
+    ], exp:"SMOTE creates new minority points by interpolation; apply it on training data only." },
+  { term:true, topic:"Splitting", difficulty:"hard", type:"single",
+    question:"A group (subject-level) split ensures that:",
+    options:[
+      {t:"the data are partitioned strictly by their class label."},
+      {t:"rows are assigned to sets at random."},
+      {t:"all of one subject's rows stay in one set.", c:true},
+      {t:"the split is made along a feature axis."}
+    ], exp:"With many rows per subject, keep each subject's data together to avoid recognising the person." },
+  { term:true, topic:"Splitting", difficulty:"medium", type:"single",
+    question:"A stratified split or CV guarantees that:",
+    options:[
+      {t:"future data predict earlier observations."},
+      {t:"class proportions are preserved in each part.", c:true},
+      {t:"duplicate rows are deliberately retained."},
+      {t:"the minority class is dropped before training."}
+    ], exp:"Stratification keeps the class balance consistent across folds; it is valid (not oversampling)." },
+  { term:true, topic:"Time series", difficulty:"hard", type:"single",
+    question:"Look-ahead bias occurs when a model is:",
+    options:[
+      {t:"evaluated using only the majority-class predictions."},
+      {t:"stripped of its outliers too early."},
+      {t:"fitted with too few input features."},
+      {t:"trained on data from later than the test data.", c:true}
+    ], exp:"Random k-fold on a time series leaks the future into the past; use blocked/temporal CV." },
+  { term:true, topic:"Data quality", difficulty:"medium", type:"single",
+    question:"A 'Frankenstein dataset' is one that is:",
+    options:[
+      {t:"stitched together from several public datasets.", c:true},
+      {t:"carefully drawn from one single curated benchmark source."},
+      {t:"perfectly balanced across all classes."},
+      {t:"composed entirely of SMOTE samples."}
+    ], exp:"Combining public datasets risks the same samples appearing in others' training data." },
+  { term:true, topic:"Model choice", difficulty:"medium", type:"single",
+    question:"The No Free Lunch theorem states that:",
+    options:[
+      {t:"deep neural networks win on essentially every task."},
+      {t:"more data always beats less data."},
+      {t:"no algorithm is best across all problems.", c:true},
+      {t:"accuracy is always the right metric."}
+    ], exp:"No model dominates over all problems; explore a range of algorithms." },
+  { term:true, topic:"Model choice", difficulty:"hard", type:"single",
+    question:"Inductive bias refers to:",
+    options:[
+      {t:"bias caused by an imbalanced test set."},
+      {t:"the assumptions a model builds in.", c:true},
+      {t:"discrimination against minority groups."},
+      {t:"a route by which test data leaks."}
+    ], exp:"E.g., linear models assume linearity; match the inductive bias to the data structure." },
+  { term:true, topic:"Spurious correlation", difficulty:"medium", type:"single",
+    question:"A spurious correlation (the 'tank problem') is:",
+    options:[
+      {t:"a significant and theoretically meaningful link."},
+      {t:"a correlation between two independent variables."},
+      {t:"a confound within a behavioural experiment."},
+      {t:"a predictive but meaningless shortcut feature.", c:true}
+    ], exp:"Classic case: classifying tanks by sky background. Complex models memorise such shortcuts." },
+  { term:true, topic:"Overfitting", difficulty:"hard", type:"single",
+    question:"Sequential overfitting ('over-hyping') means:",
+    options:[
+      {t:"tuning on the test set degrades it over time.", c:true},
+      {t:"including an excessively large number of features."},
+      {t:"overfitting only the training partition."},
+      {t:"applying a particular augmentation method."}
+    ], exp:"Reusing the test set for selection leaks info; use a validation set and touch test once." },
+  { term:true, topic:"Tuning", difficulty:"medium", type:"single",
+    question:"Grid search and random search are methods for:",
+    options:[
+      {t:"cleaning and de-duplicating data."},
+      {t:"testing statistical significance."},
+      {t:"hyperparameter optimisation.", c:true},
+      {t:"splitting a time series correctly."}
+    ], exp:"Systematic search (or AutoML) beats informal hand-tuning, which invites spurious results." },
+  { term:true, topic:"Tuning", difficulty:"medium", type:"single",
+    question:"AutoML automates the process of:",
+    options:[
+      {t:"computing the right metric for imbalance."},
+      {t:"model and hyperparameter selection.", c:true},
+      {t:"constructing cross-validation folds."},
+      {t:"explaining individual predictions."}
+    ], exp:"AutoML automates model choice plus hyperparameter optimisation." },
+  { term:true, topic:"Forecasting", difficulty:"hard", type:"single",
+    question:"Tree ensembles struggle to forecast a rising trend because they:",
+    options:[
+      {t:"consistently overshoot whatever the true trend is."},
+      {t:"require strictly categorical inputs."},
+      {t:"are unable to use cross-validation."},
+      {t:"average past values and cannot extrapolate.", c:true}
+    ], exp:"Trees output averages of seen leaf values, so forecasts flatten above the training range." },
+  { term:true, topic:"Cross-validation", difficulty:"easy", type:"single",
+    question:"k-fold cross-validation works by:",
+    options:[
+      {t:"rotating which fold is held out for testing.", c:true},
+      {t:"reusing the same test set repeatedly for tuning."},
+      {t:"training on future and testing on past data."},
+      {t:"discarding the minority class first."}
+    ], exp:"k-fold rotates the held-out fold; stratify if classes are imbalanced." },
+  { term:true, topic:"Cross-validation", difficulty:"hard", type:"single",
+    question:"Nested cross-validation is used when you must:",
+    options:[
+      {t:"rely on a single fixed train and test split."},
+      {t:"respect the ordering of a time series."},
+      {t:"tune and evaluate without contamination.", c:true},
+      {t:"oversample before each evaluation step."}
+    ], exp:"Inner loop tunes; outer loop evaluates, so tuning never sees the outer test fold." },
+  { term:true, topic:"Cross-validation", difficulty:"medium", type:"single",
+    question:"Blocked cross-validation is appropriate for:",
+    options:[
+      {t:"rebalancing classes that are under-represented."},
+      {t:"time-series data with temporal order.", c:true},
+      {t:"removing duplicate observations."},
+      {t:"selecting the most useful features."}
+    ], exp:"Blocked/temporal CV keeps training before testing in time." },
+  { term:true, topic:"Baselines", difficulty:"medium", type:"single",
+    question:"A naive (dummy) baseline is:",
+    options:[
+      {t:"the current published state-of-the-art benchmark model."},
+      {t:"a fully tuned competitor model."},
+      {t:"a check for information leakage."},
+      {t:"a trivial rule like always predicting the majority.", c:true}
+    ], exp:"Dummy baselines confirm your model does something non-trivial." },
+  { term:true, topic:"Baselines", difficulty:"medium", type:"single",
+    question:"On a 75/25 dataset, the majority-class baseline accuracy is:",
+    options:[
+      {t:"75%.", c:true},
+      {t:"50%, regardless of the balance."},
+      {t:"25%, the minority proportion."},
+      {t:"100%, since one class dominates."}
+    ], exp:"Beat the majority-class baseline (75%), not 50%, on imbalanced data." },
+  { term:true, topic:"Reliability", difficulty:"medium", type:"single",
+    question:"Because many models are stochastic, results should be:",
+    options:[
+      {t:"reported from a single representative run only."},
+      {t:"taken from the best run observed."},
+      {t:"averaged over runs, with spread reported.", c:true},
+      {t:"presented without cross-validation."}
+    ], exp:"Single runs are unreliable; use CV/repeated seeds and report std dev or a 95% CI." },
+  { term:true, topic:"Metrics", difficulty:"easy", type:"single",
+    question:"The accuracy fallacy is that, on imbalanced data:",
+    options:[
+      {t:"accuracy is always the most informative metric."},
+      {t:"a trivial model can still score high accuracy.", c:true},
+      {t:"accuracy completely ignores the majority class."},
+      {t:"accuracy is mathematically equal to recall."}
+    ], exp:"A 90/10 split lets an always-majority model reach 90%. Use F1/Kappa/MCC." },
+  { term:true, topic:"Metrics", difficulty:"medium", type:"single",
+    question:"Sensitivity (recall) answers the question:",
+    options:[
+      {t:"of all predicted positives, how many were right?"},
+      {t:"of all actual negatives, how many were caught?"},
+      {t:"of all cases overall, how many were correct?"},
+      {t:"of all actual positives, how many were found?", c:true}
+    ], exp:"Recall = TP / all actual positives; prioritise when missing positives is dangerous." },
+  { term:true, topic:"Metrics", difficulty:"medium", type:"single",
+    question:"Specificity answers the question:",
+    options:[
+      {t:"of actual negatives, how many were identified?", c:true},
+      {t:"of predicted positives, how many turned out correct?"},
+      {t:"of actual positives, how many were detected?"},
+      {t:"of all predictions, what fraction were right?"}
+    ], exp:"Specificity = true-negative rate; prioritise when false alarms are costly." },
+  { term:true, topic:"Metrics", difficulty:"medium", type:"single",
+    question:"Precision answers the question:",
+    options:[
+      {t:"of all cases, what proportion was classified right?"},
+      {t:"of actual positives, how many were detected?"},
+      {t:"of predicted positives, how many were correct?", c:true},
+      {t:"of actual negatives, how many were caught?"}
+    ], exp:"Precision = TP / predicted positives; prioritise when false positives are costly." },
+  { term:true, topic:"Metrics", difficulty:"medium", type:"single",
+    question:"For imbalanced data, the recommended metrics are:",
+    options:[
+      {t:"accuracy together with RMSE."},
+      {t:"F1, Cohen's Kappa, or MCC.", c:true},
+      {t:"ROC-AUC used entirely on its own."},
+      {t:"raw training-set accuracy alone."}
+    ], exp:"Class-insensitive metrics: F1, Cohen's Kappa, MCC." },
+  { term:true, topic:"Metrics", difficulty:"medium", type:"single",
+    question:"When reporting an AUC value, you must state:",
+    options:[
+      {t:"the number of layers in the network."},
+      {t:"only the random seed that was used."},
+      {t:"the optimiser's learning rate."},
+      {t:"whether it is ROC-AUC or PR-AUC.", c:true}
+    ], exp:"Always specify ROC-AUC vs PR-AUC (and which F-score, e.g., F1)." },
+  { term:true, topic:"Comparison", difficulty:"hard", type:"single",
+    question:"McNemar's test is designed to compare:",
+    options:[
+      {t:"two classifiers' labels on one test set.", c:true},
+      {t:"many competing algorithms across repeated runs."},
+      {t:"several group means against each other."},
+      {t:"an effect size between two conditions."}
+    ], exp:"McNemar = same-test-set label comparison of two model instances." },
+  { term:true, topic:"Comparison", difficulty:"hard", type:"single",
+    question:"Mann-Whitney U is preferred over the t-test because it:",
+    options:[
+      {t:"corrects for multiple comparisons itself."},
+      {t:"always returns smaller p-values."},
+      {t:"assumes no particular distribution.", c:true},
+      {t:"needs fewer experimental runs."}
+    ], exp:"Mann-Whitney U is non-parametric (no normality assumption)." },
+  { term:true, topic:"Comparison", difficulty:"medium", type:"single",
+    question:"The Bonferroni correction is applied when you:",
+    options:[
+      {t:"perform only a single comparison."},
+      {t:"run several comparisons at once.", c:true},
+      {t:"need to rescale input features."},
+      {t:"evaluate on time-series data."}
+    ], exp:"Multiple tests inflate false positives; Bonferroni lowers the per-test threshold." },
+  { term:true, topic:"Comparison", difficulty:"medium", type:"single",
+    question:"Comparing your score to a published number is unreliable because:",
+    options:[
+      {t:"a larger number always means a better model."},
+      {t:"published numbers are always wrong."},
+      {t:"accuracy can never be compared at all."},
+      {t:"splits, balance, and tuning differ.", c:true}
+    ], exp:"Re-implement and evaluate all models under identical conditions with a statistical test." },
+  { term:true, topic:"Fairness", difficulty:"medium", type:"single",
+    question:"Algorithmic unfairness most often originates from:",
+    options:[
+      {t:"training data that under-represents groups.", c:true},
+      {t:"the routine use of cross-validation procedures."},
+      {t:"reporting a measured effect size."},
+      {t:"removing duplicated observations."}
+    ], exp:"Ensure representative training data and audit performance across protected groups." },
+  { term:true, topic:"Reporting", difficulty:"easy", type:"single",
+    question:"Reproducibility in ML reporting requires:",
+    options:[
+      {t:"reporting a single headline accuracy figure only."},
+      {t:"concealing experiments that failed."},
+      {t:"sharing code, data steps, and parameters.", c:true},
+      {t:"relying on a single dataset throughout."}
+    ], exp:"Share scripts, curation steps, and parameters; report multiple metrics honestly." },
+  { term:true, topic:"XAI", difficulty:"medium", type:"single",
+    question:"Explainable-AI (XAI) methods generally:",
+    options:[
+      {t:"reveal the complete and exact truth about a model."},
+      {t:"give partial insight and can mislead.", c:true},
+      {t:"are a form of data augmentation."},
+      {t:"remove the need for any test set."}
+    ], exp:"XAI tells you something, not everything, and can mislead for complex models." },
+  { term:true, topic:"XAI", difficulty:"medium", type:"single",
+    question:"SHAP and LIME are best described as:",
+    options:[
+      {t:"general-purpose schemes for cross-validation."},
+      {t:"statistical significance tests."},
+      {t:"tools for cleaning raw data."},
+      {t:"model-agnostic explanation methods.", c:true}
+    ], exp:"SHAP = Shapley feature attributions; LIME = local linear approximation; both model-agnostic." },
+  { term:true, topic:"XAI", difficulty:"medium", type:"single",
+    question:"Saliency maps and attention weights are used to inspect:",
+    options:[
+      {t:"which inputs drove a model's decision.", c:true},
+      {t:"the imbalance ratio between the dataset classes."},
+      {t:"the chosen train/test split ratio."},
+      {t:"the number of folds in the CV loop."}
+    ], exp:"Grad-CAM/saliency for vision; attention weights for transformer token importance." },
+  { term:true, topic:"XAI", difficulty:"medium", type:"single",
+    question:"An ablation study evaluates a model by:",
+    options:[
+      {t:"adding more synthetic minority-class samples."},
+      {t:"splitting a time series into blocks."},
+      {t:"removing components to see their impact.", c:true},
+      {t:"correcting for multiple comparisons."}
+    ], exp:"Ablation = remove components to isolate what drives performance." },
+  { term:true, topic:"Checklists", difficulty:"medium", type:"single",
+    question:"REFORMS is best described as:",
+    options:[
+      {t:"a recently proposed deep-learning architecture."},
+      {t:"a reporting checklist for ML-based science.", c:true},
+      {t:"a non-parametric statistical test."},
+      {t:"a data-augmentation technique."}
+    ], exp:"REFORMS (Kapoor et al., 2024) = an ML-science reporting checklist; adopt it early." },
+  { term:true, topic:"Deployment", difficulty:"easy", type:"single",
+    question:"MLOps refers to the practice of:",
+    options:[
+      {t:"computing the right metric for an imbalanced set."},
+      {t:"designing cross-validation schemes."},
+      {t:"explaining individual predictions."},
+      {t:"deploying and maintaining models in production.", c:true}
+    ], exp:"MLOps = operationalising ML (deployment, monitoring, maintenance)." },
+  { term:true, topic:"Ensembles", difficulty:"medium", type:"single",
+    question:"Stacking (stacked generalisation) is:",
+    options:[
+      {t:"a meta-model trained on base outputs.", c:true},
+      {t:"a single, fully unpruned decision tree model."},
+      {t:"a feature-rescaling procedure."},
+      {t:"a method for splitting time series."}
+    ], exp:"Stacking combines base models via a meta-model; guard against leakage across components." },
+  { term:true, topic:"Transparency", difficulty:"medium", type:"single",
+    question:"HARKing is the practice of:",
+    options:[
+      {t:"running many analyses until one becomes significant."},
+      {t:"deleting outlying observations."},
+      {t:"presenting a post-hoc hypothesis as a priori.", c:true},
+      {t:"splitting a time series at random."}
+    ], exp:"HARKing = Hypothesising After Results are Known; report such findings as exploratory." },
+  { term:true, topic:"Transparency", difficulty:"medium", type:"single",
+    question:"P-hacking is the practice of:",
+    options:[
+      {t:"constructing the cross-validation folds."},
+      {t:"trying many analyses until p < .05.", c:true},
+      {t:"predicting the majority class only."},
+      {t:"pretraining on a very large corpus."}
+    ], exp:"P-hacking = manipulating analysis choices to reach significance; distinct from HARKing." },
+  { term:true, topic:"Transparency", difficulty:"easy", type:"single",
+    question:"The distinction between confirmatory and exploratory analysis is that:",
+    options:[
+      {t:"exploratory results may never be reported in any paper whatsoever."},
+      {t:"the two are essentially identical."},
+      {t:"confirmatory means reusing the test set."},
+      {t:"confirmatory is predicted in advance; exploratory is post-hoc.", c:true}
+    ], exp:"Both are allowed; the key is honest labelling of which is which." },
+  { term:true, topic:"Research questions", difficulty:"medium", type:"single",
+    question:"A good research question is one that is:",
+    options:[
+      {t:"specific, feasible, and not yet answered.", c:true},
+      {t:"so large in scope it needs years of daily data."},
+      {t:"broad and answerable with yes or no."},
+      {t:"subjective, e.g. 'is model A better?'."}
+    ], exp:"Good RQs are specific, feasible, novel, and avoid subjective yes/no phrasing." },
+  { term:true, topic:"Research questions", difficulty:"easy", type:"single",
+    question:"A better phrasing than 'Can X be predicted from Y?' is:",
+    options:[
+      {t:"'Does the phenomenon labelled X actually exist at all?'"},
+      {t:"'Is X simply better than Y overall?'"},
+      {t:"'To what extent can X be predicted from Y?'", c:true},
+      {t:"'Can we address everything about X?'"}
+    ], exp:"Avoid yes/no questions; quantify with 'to what extent...'." },
+  { term:true, topic:"Literature review", difficulty:"medium", type:"single",
+    question:"A literature review should primarily:",
+    options:[
+      {t:"summarise each source one at a time, in sequence."},
+      {t:"contextualise and critically analyse sources.", c:true},
+      {t:"avoid citing any prior work."},
+      {t:"restate the abstracts verbatim."}
+    ], exp:"It is a critical analysis that connects your work to prior work, not a list of summaries." },
+  { term:true, topic:"Writing", difficulty:"medium", type:"single",
+    question:"Synthesis differs from summary in that it:",
+    options:[
+      {t:"always orders the references alphabetically by author."},
+      {t:"introduces each source one at a time."},
+      {t:"covers only a single study in depth."},
+      {t:"organises sources around shared ideas.", c:true}
+    ], exp:"Synthesis groups by ideas and shows agreement/contrast; summary takes one source at a time." },
+  { term:true, topic:"Writing", difficulty:"hard", type:"single",
+    question:"The 5 C's of writing with sources are:",
+    options:[
+      {t:"Cite, Connect, Compare, Contrast, Critique.", c:true},
+      {t:"Collect, Count, Check, Confirm, and Conclude."},
+      {t:"Copy, Cut, Clip, Cluster, Close."},
+      {t:"Cite, Copy, Combine, Cap, Conclude."}
+    ], exp:"Cite, Connect (agreement), Compare, Contrast (disagreement), Critique (gaps + your angle)." },
+  { term:true, topic:"Writing", difficulty:"medium", type:"single",
+    question:"A narrative citation is most appropriate when:",
+    options:[
+      {t:"every single sentence should open with author names."},
+      {t:"the source is considered too old."},
+      {t:"the author, not just the idea, matters.", c:true},
+      {t:"you wish to obscure the source used."}
+    ], exp:"Narrative = author in the sentence; parenthetical = source at the end when the idea matters." },
+  { term:true, topic:"Writing", difficulty:"medium", type:"single",
+    question:"'Citing the citation' means erroneously:",
+    options:[
+      {t:"placing every citation together at the very end."},
+      {t:"citing a paper that cited the original.", c:true},
+      {t:"including far too many direct quotes."},
+      {t:"citing only the most recent work."}
+    ], exp:"Always trace and cite the original source, not the paper that cited it." },
+  { term:true, topic:"Proposal vs paper", difficulty:"easy", type:"single",
+    question:"A research proposal differs from a paper in that it:",
+    options:[
+      {t:"reports completed results and discussion."},
+      {t:"contains no research question at all."},
+      {t:"is written only after data collection."},
+      {t:"plans a study yet to be carried out.", c:true}
+    ], exp:"Proposal = plan (motivation, RQ, background, methods); paper = intro, methods, results, discussion." },
+  { term:true, topic:"Method sections", difficulty:"medium", type:"single",
+    question:"In a behavioural method section, the design type (within/between) belongs in:",
+    options:[
+      {t:"the Experimental Design subsection.", c:true},
+      {t:"the Participants and Sampling subsection."},
+      {t:"the Procedure subsection."},
+      {t:"the Data Analysis subsection."}
+    ], exp:"Participants = who; Experimental Design = design type + IV/DV." },
+
+  /* ===================== BIG-PARAGRAPH SCENARIOS — long mock-exam style ===================== */
+  { para:true, topic:"ML pipeline / leakage", difficulty:"hard", type:"single",
+    scenario:"A research team wants to predict whether hospital patients will be readmitted within 30 days. They collect a dataset of 50,000 patient records containing demographics, lab values, prior diagnoses, and a number-of-readmissions field. Because roughly 8% of patients are readmitted, the dataset is heavily imbalanced. Their full pipeline is as follows: first they apply SMOTE to the entire dataset to balance the classes; next they standardize every numerical feature into z-scores using the mean and standard deviation of all rows; then they run a feature-selection step that keeps the 20 features most correlated with the target across the whole dataset; only after all of this do they split the data 80/20 into training and test sets, train a random forest, and report 94% accuracy as evidence of strong performance.",
+    question:"Is the proposed methodology RIGHT or WRONG? Select the answer with the best justification.",
+    options:[
+      {t:"WRONG \u2013 SMOTE, standardization, and feature selection were all fitted on the full dataset before the split, leaking test information into training; in addition, accuracy is misleading on an 8% class, where F1/Kappa/MCC and a majority-class baseline should be reported instead.", c:true},
+      {t:"RIGHT \u2013 Balancing the classes first guarantees that the train and test sets share the same distribution, which is required for a fair comparison, and 94% accuracy clearly beats chance."},
+      {t:"WRONG \u2013 The only mistake is that 50,000 records is far too small to train a random forest for a clinical prediction task of this complexity."},
+      {t:"WRONG \u2013 Random forests cannot be used for imbalanced classification at all, so the team should have used a deep neural network from the start."}
+    ],
+    exp:"Three separate leakage routes (SMOTE, scaling, feature selection) all run on the whole dataset before splitting; each must be fitted on training data only (ideally inside each CV fold). Accuracy is also the wrong metric here \u2013 a model that always predicts 'no readmission' already scores ~92%." },
+
+  { para:true, topic:"Experimental design", difficulty:"hard", type:"single",
+    scenario:"A researcher wants to know whether listening to music improves studying. She recruits 60 students. The 30 who say they usually study with music are placed in the 'music' group and study a difficult statistics chapter while music plays; the 30 who usually study in silence form the 'silence' group and study an easier history chapter in a quiet room. Everyone is tested afterwards. The music group scores lower, and she concludes that music harms studying. She also notes that several participants in the music group mentioned afterwards that they had guessed the study was 'about whether music is distracting'.",
+    question:"Which combination of problems most seriously undermines this study?",
+    options:[
+      {t:"Self-selection into groups (not a true experiment / quasi-experiment), a confound between group and material difficulty (stats vs history), and demand characteristics from participants guessing the hypothesis.", c:true},
+      {t:"Only the sample size is too small; with 200+ students the design would be valid as is."},
+      {t:"The only issue is that she should have used a within-subjects design so each student is their own control, after which the conclusion holds."},
+      {t:"There are no real problems; because both groups studied and were tested under their preferred conditions, the comparison is fair and ecologically valid."}
+    ],
+    exp:"Groups are self-selected (quasi-experiment, no random assignment), material difficulty is confounded with the IV (so you cannot attribute the difference to music), and participants inferring the hypothesis introduces demand characteristics. Fix with random assignment, identical material, and a cover story." },
+
+  { para:true, topic:"Model comparison / statistics", difficulty:"hard", type:"single",
+    scenario:"A student develops a new neural network for sentiment classification. To show it is better than existing methods, he trains his model once, gets 87.3% accuracy on his own test split, and compares this number directly to the 85.1% accuracy reported in a published paper that used a different dataset split and class balance. He also runs his model alongside three baseline models on his own data, picks whichever of the four scores highest on the test set after trying several hyperparameter settings on that same test set, and declares his model the winner because 87.3% is the largest number.",
+    question:"What are the main methodological flaws here?",
+    options:[
+      {t:"Comparing a single run against a number from a paper that used a different split/balance is invalid; reusing the test set for hyperparameter tuning causes sequential overfitting; and a higher raw number without a significance test (e.g., McNemar / Mann-Whitney U) and without reporting variability across runs does not establish superiority.", c:true},
+      {t:"The only problem is that 87.3% is not high enough to claim state-of-the-art; above 95% the comparison would be valid."},
+      {t:"Nothing is wrong: the largest accuracy always identifies the best model, and external published numbers are the fairest possible baseline."},
+      {t:"The flaw is purely that neural networks should never be compared with non-neural baselines on the same dataset."}
+    ],
+    exp:"Re-implement all models under identical conditions, use a validation set (not the test set) for tuning, evaluate multiple runs and report spread, and use an appropriate statistical test before claiming one model beats another. A bigger number is not proof." },
+
+  { para:true, topic:"Forecasting / leakage", difficulty:"hard", type:"single",
+    scenario:"An energy company wants to forecast next-week electricity demand. Their dataset is five years of hourly readings. An analyst shuffles all the hourly rows and splits them randomly into 80% training and 20% test, arguing this gives a 'representative' test set. He then engineers a feature called 'rolling 7-day average demand' computed over the full timeline, trains a gradient-boosted tree ensemble, and is delighted to see very high test accuracy. When the model is deployed, its forecasts are far worse than in testing, and they flatten out whenever demand climbs to new record highs.",
+    question:"Which explanation best accounts for both the inflated test score AND the poor deployment behaviour?",
+    options:[
+      {t:"Random shuffling of a time series causes look-ahead bias (future hours appear in training), and the rolling-average feature computed over the whole timeline leaks future information \u2013 inflating test scores; in deployment, the tree ensemble also cannot extrapolate above the training range, so forecasts flatten at new highs. Use a temporal/blocked split, compute features causally, and detrend or use a linear-extrapolating model.", c:true},
+      {t:"The model is simply underfitting; adding more trees and greater depth would fix both the test/deployment gap and the flattening."},
+      {t:"The deployment data must be corrupted; the methodology itself is sound because random splitting always yields representative sets."},
+      {t:"The only issue is class imbalance in the demand values, which should be fixed with SMOTE before training."}
+    ],
+    exp:"Two leakage sources (random split + look-ahead feature) inflate the test score; tree ensembles averaging past leaf values explain the flattening above the training range. Respect time order, build features causally, and detrend / use gblinear." },
+
+  { para:true, topic:"Academic writing / literature review", difficulty:"medium", type:"single",
+    scenario:"A literature-review section reads: 'Smith (2018) investigated noise and memory. In addition, Jones (2020) investigated noise and attention. Furthermore, Lee (2021) investigated noise and reading speed. Moreover, Garcia (2022) investigated noise and mood. Each of these studies is important and adds to the literature.' Every individual sentence is factually accurate and correctly cited, and the paragraph contains no grammatical errors.",
+    question:"Why is this paragraph still a weak literature review?",
+    options:[
+      {t:"It only summarises sources one at a time and never synthesises them \u2013 it does not organise studies around shared ideas, show where they agree or conflict, or build toward a research gap (the 'dinner party' is just a list of guests).", c:true},
+      {t:"It cites too few sources; a literature review needs at least ten citations per paragraph to be acceptable."},
+      {t:"The sources are too recent; a literature review should rely mainly on work older than twenty years."},
+      {t:"It uses parenthetical citations when narrative citations are always required in a literature review."}
+    ],
+    exp:"This is a classic summary (one source per sentence with transition words) rather than synthesis. Good reviews group studies by ideas, compare/contrast findings, critique gaps, and connect them to the planned study." },
+
+  { para:true, topic:"Transparency / analysis", difficulty:"hard", type:"single",
+    scenario:"A team pre-registered a single hypothesis: that a training app improves children's spelling accuracy. The pre-registered accuracy comparison turns out non-significant. Reluctant to report a null result, they then test reaction time, number of attempts, time-on-task, and performance separately for boys and girls, for younger and older children, and for three different schools. Eventually one subgroup (older girls at one school) shows a significant reaction-time effect at p = .04. In the final paper they present this subgroup reaction-time effect in the introduction as if it had been the main prediction all along, and they do not mention the original spelling-accuracy analysis.",
+    question:"Which transparency violations are present, and what is the correct way to report?",
+    options:[
+      {t:"Both p-hacking (running many unplanned analyses/subgroups until one reaches p < .05) and HARKing (presenting a post-hoc finding as the original hypothesis); they should report the pre-registered null result and clearly label the subgroup reaction-time effect as exploratory.", c:true},
+      {t:"Only a Type II error occurred; the team simply needs a larger sample and the subgroup result can stand as the main finding."},
+      {t:"No violation occurred: exploring subgroups is always acceptable, and reporting whichever result is significant is normal practice."},
+      {t:"The only problem is that p = .04 is too close to .05, so they should have rounded it up to non-significant."}
+    ],
+    exp:"Trying many analyses until something is significant is p-hacking; rewriting the hypothesis after the fact is HARKing. Both are allowed only if reported honestly: state the pre-registered (null) result and flag the rest as exploratory." },
+
+  { para:true, topic:"Metrics / imbalance", difficulty:"hard", type:"single",
+    scenario:"A startup builds a classifier to flag fraudulent transactions. Only about 0.5% of transactions are fraudulent. Their model reaches 99.4% accuracy and the team celebrates, presenting accuracy as the headline metric in their investor deck. On closer inspection, the model almost never flags fraud: it labels nearly everything as legitimate. The cost of missing a fraud is very high, while occasionally reviewing a legitimate transaction is cheap.",
+    question:"What is the core evaluation mistake, and what should they prioritise instead?",
+    options:[
+      {t:"Accuracy is meaningless at 0.5% prevalence \u2013 a 'always legitimate' baseline already scores 99.5%; they should report against that majority-class baseline and, given the asymmetric costs, prioritise sensitivity/recall while reporting F1 (or Fβ), Cohen's Kappa, or MCC and PR-AUC.", c:true},
+      {t:"The only mistake is that 99.4% is slightly below the 99.5% baseline, so the model just needs a few more training epochs to surpass it."},
+      {t:"Nothing is wrong; 99.4% accuracy is excellent for any task and is the correct headline metric to present."},
+      {t:"They should optimise specificity, because correctly identifying legitimate transactions is what matters most for fraud detection."}
+    ],
+    exp:"On extreme imbalance, accuracy is dominated by the majority class. Because missing fraud is costly, recall matters, but optimising recall alone is a trap (flag everything); use F1/Fβ, Kappa, MCC, PR-AUC, and always compare to the majority-class baseline." },
+
+  { para:true, topic:"Cross-validation / tuning", difficulty:"hard", type:"single",
+    scenario:"To get the most out of a small dataset (300 samples), a data scientist runs 10-fold cross-validation. Inside her procedure she first uses all 300 samples to select the best hyperparameters via grid search, then runs 10-fold cross-validation with those fixed hyperparameters and reports the average cross-validated accuracy as her final, unbiased performance estimate. She argues this is rigorous because cross-validation 'uses every data point for testing'.",
+    question:"Is the evaluation unbiased? Choose the best answer.",
+    options:[
+      {t:"No \u2013 hyperparameters were tuned on all 300 samples, so every test fold influenced model selection; the reported CV score is optimistically biased. She should use nested cross-validation (inner loop for tuning, outer loop for evaluation) so tuning never sees the outer test fold.", c:true},
+      {t:"Yes \u2013 because cross-validation tests on every sample, any tuning done beforehand cannot bias the estimate."},
+      {t:"No \u2013 the only problem is that 10 folds is too many for 300 samples; 2-fold would make the estimate unbiased."},
+      {t:"Yes \u2013 grid search on the full dataset is the recommended way to ensure the best hyperparameters are found before evaluation."}
+    ],
+    exp:"Tuning on the full dataset leaks the test folds into model selection, inflating the score. Nested CV separates tuning (inner) from evaluation (outer) so the performance estimate stays honest." },
+
+  { para:true, topic:"Spurious correlation / data quality", difficulty:"medium", type:"single",
+    scenario:"A computer-vision team assembles a 'Frankenstein' dataset by combining several public image collections to classify skin lesions as malignant or benign. Malignant images mostly come from one hospital archive that always includes a ruler in the photo for scale, while benign images come from a different source without rulers. The model achieves near-perfect validation accuracy. A clinician later notices that the model's decisions change dramatically when a ruler is digitally added to or removed from an image.",
+    question:"What has the model most likely learned, and what does this illustrate?",
+    options:[
+      {t:"A spurious correlation: the model keys on the presence of a ruler (a data-source artefact) rather than lesion features; combining datasets introduced a confound, illustrating that high accuracy can come from shortcuts rather than the intended signal.", c:true},
+      {t:"The model has learned genuine lesion morphology; the ruler test is irrelevant because validation accuracy was high."},
+      {t:"This is simply class imbalance and can be fixed by applying SMOTE to the malignant class."},
+      {t:"This is look-ahead bias caused by the temporal ordering of the images."}
+    ],
+    exp:"This is the 'tank problem' in clinical form: the ruler is a source artefact correlated with the label. Merging heterogeneous datasets created the confound. Inspect data, control for source artefacts, and verify the model uses meaningful features (e.g., via XAI/ablation)." },
+
+  { para:true, topic:"Method section", difficulty:"medium", type:"single",
+    scenario:"A draft Methods section for a behavioural study contains the following sentences, all in the PARTICIPANTS subsection: (1) 'Forty-two undergraduates aged 18\u201325 were recruited and received course credit.' (2) 'Three were excluded for incomplete data, leaving 39.' (3) 'The experiment used a 2\u00d72 within-subjects design with noise and difficulty as factors.' (4) 'Stimuli were 120 sentences presented in randomised order using PsychoPy.' (5) 'Participants gave informed consent.'",
+    question:"Which sentences are misplaced and where do they belong?",
+    options:[
+      {t:"Sentence 3 belongs in Experimental Design (it states the design and factors) and sentence 4 belongs in Materials/Apparatus (it describes stimuli and software); the rest correctly describe the participants.", c:true},
+      {t:"All five sentences correctly belong in Participants because they all mention the study setup."},
+      {t:"Only sentence 1 is misplaced; sample demographics should appear in the Procedure subsection."},
+      {t:"Sentences 2 and 5 are misplaced; exclusions and consent belong in the Data Analysis subsection."}
+    ],
+    exp:"Participants = who took part (recruitment, demographics, exclusions, consent). Design type/factors go in Experimental Design; stimuli and software go in Materials/Apparatus. Sentences 3 and 4 are misplaced." },
+
+  { para:true, topic:"Research question", difficulty:"medium", type:"single",
+    scenario:"A student proposes the following research question for a one-semester thesis project: 'Is artificial intelligence good?' They plan to answer it by, over the next four years, continuously recording the daily smartphone behaviour of every student at the university and then determining once and for all whether AI is beneficial for society.",
+    question:"Which problems make this a poor research question, and how could it be improved?",
+    options:[
+      {t:"It is far too broad and vague, phrased as a subjective yes/no question, and is not feasible within the project's scope; a better version is specific, answerable, and quantified, e.g., 'To what extent does daily AI-tutor use predict exam performance among first-year CSAI students over one semester?'", c:true},
+      {t:"The only issue is that it should be phrased as a strict yes/no question so the statistics are simpler."},
+      {t:"There is nothing wrong; broad, ambitious questions are exactly what a one-semester thesis should target."},
+      {t:"The problem is purely ethical; with consent forms the original question becomes a strong, well-scoped RQ."}
+    ],
+    exp:"Good RQs are specific, feasible, novel, focused on a single concrete problem, and avoid subjective yes/no phrasing. Reframe as a quantified 'to what extent…' question that fits the available time and data." },
+
+  { para:true, topic:"XAI / reporting", difficulty:"medium", type:"single",
+    scenario:"A team deploys a deep neural network that predicts loan defaults. To satisfy a regulator's request for transparency, they run a SHAP analysis on a handful of cherry-picked applicants whose explanations look reasonable, present those few SHAP plots as proof that 'the model is fully explainable and fair', report only their best single-run test accuracy, and release neither their code, their data-curation steps, nor any fairness audit across demographic groups.",
+    question:"What is the most accurate critique of this transparency claim?",
+    options:[
+      {t:"Post-hoc methods like SHAP give partial insight and can mislead, especially for deep models, so cherry-picked explanations do not prove the model is 'fully explainable' or fair; genuine transparency also requires a demographic fairness audit, multiple-run results with variability, and shared code and data-curation steps (reproducibility).", c:true},
+      {t:"The claim is fully justified: a few clear SHAP plots are sufficient to guarantee both explainability and fairness for any model."},
+      {t:"The only problem is that they used SHAP instead of LIME; with LIME the model would be provably fair."},
+      {t:"Transparency is irrelevant for loan models, so no explanation, audit, or code release is necessary."}
+    ],
+    exp:"XAI tells you something, not everything, and is easy to misuse via cherry-picking. Real transparency = honest multi-metric, multi-run reporting, an explicit fairness/bias audit across groups, and reproducible code + data pipeline (cf. REFORMS)." }
+];
+
+/* ============================ APP STATE ============================ */
+let pool=[], idx=0, score=0, answers=[], cfg={set:"mock", shuffle:false, instant:true};
+const app=document.getElementById("app");
+const DIFF={easy:"Easy",medium:"Medium",hard:"Hard"};
+
+function shuffleArr(a){ for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
+
+/* ---------- START SCREEN ---------- */
+function renderStart(){
+  app.innerHTML = `
+  <div class="card hero">
+    <div class="kick">Research Workshop CSAI</div>
+    <h1>Test Your Knowledge</h1>
+    <p>Practice with the real mock-exam questions (same format &amp; difficulty) plus bonus questions built from your study notes. Instant feedback &amp; explanations.</p>
+    <div class="modes">
+      <div class="mode" data-set="mock">
+        <h3>📝 Mock exam only</h3>
+        <p>The ${QUESTIONS.filter(q=>q.mock).length} questions from the mock paper — single &amp; "select all that apply".</p>
+      </div>
+      <div class="mode" data-set="all">
+        <h3>🎯 Full practice set</h3>
+        <p>All ${QUESTIONS.length} questions: mock exam + bonus practice across every topic.</p>
+      </div>
+      <div class="mode" data-set="bonus">
+        <h3>💡 Bonus practice only</h3>
+        <p>The ${QUESTIONS.filter(q=>!q.mock&&!q.pitfalls&&!q.term&&!q.para).length} extra questions from your notes (design, leakage, metrics, writing…).</p>
+      </div>
+      <div class="mode" data-set="para">
+        <h3>📜 Big-paragraph scenarios</h3>
+        <p>${QUESTIONS.filter(q=>q.para).length} long, dense case-study questions — full study setups in the exact mock-exam RIGHT/WRONG style.</p>
+      </div>
+      <div class="mode" data-set="pitfalls">
+        <h3>⚙️ ML Pitfalls (Lones 2024)</h3>
+        <p>The ${QUESTIONS.filter(q=>q.pitfalls).length} questions on "Avoiding common ML pitfalls" — mock-exam RIGHT/WRONG style.</p>
+      </div>
+      <div class="mode" data-set="terms">
+        <h3>📚 Term test — every concept</h3>
+        <p>${QUESTIONS.filter(q=>q.term).length} definition questions covering <b>every key term</b> in the exam notes + both ML-pitfalls PDFs.</p>
+      </div>
+      <div class="mode" data-set="hard">
+        <h3>🔥 Hard questions</h3>
+        <p>Only the tricky ones (${QUESTIONS.filter(q=>q.difficulty==="hard").length}) — traps, multi-select, leakage.</p>
+      </div>
+    </div>
+    <div class="toggles">
+      <label><input type="checkbox" id="t-shuffle"> Shuffle question order</label>
+      <label><input type="checkbox" id="t-instant" checked> Instant feedback after each question</label>
+    </div>
+  </div>
+  <div class="foot">Tip: in "select all that apply", you must pick every correct option and none of the wrong ones.</div>`;
+  app.querySelectorAll(".mode").forEach(m=>m.onclick=()=>{
+    cfg.set=m.dataset.set;
+    cfg.shuffle=document.getElementById("t-shuffle").checked;
+    cfg.instant=document.getElementById("t-instant").checked;
+    startQuiz();
+  });
+}
+
+function startQuiz(){
+  if(cfg.set==="mock") pool=QUESTIONS.filter(q=>q.mock);
+  else if(cfg.set==="bonus") pool=QUESTIONS.filter(q=>!q.mock&&!q.pitfalls&&!q.term&&!q.para);
+  else if(cfg.set==="pitfalls") pool=QUESTIONS.filter(q=>q.pitfalls);
+  else if(cfg.set==="terms") pool=QUESTIONS.filter(q=>q.term);
+  else if(cfg.set==="para") pool=QUESTIONS.filter(q=>q.para);
+  else if(cfg.set==="hard") pool=QUESTIONS.filter(q=>q.difficulty==="hard");
+  else pool=[...QUESTIONS];
+  pool=pool.map(q=>({...q, options:q.options.map((o,i)=>({...o,_i:i}))}));
+  if(cfg.shuffle){ pool=shuffleArr([...pool]); pool.forEach(q=>q.options=shuffleArr([...q.options])); }
+  idx=0; score=0; answers=[];
+  renderQuestion();
+}
+
+/* ---------- QUESTION ---------- */
+function renderQuestion(){
+  const q=pool[idx];
+  const sel=new Set();
+  const dcls={easy:"b-easy",medium:"b-medium",hard:"b-hard"}[q.difficulty];
+  const fmt = q.type==="multi" ? "Select all that apply" : "Single answer";
+  app.innerHTML = `
+  <div class="progress"><div style="width:${(idx)/pool.length*100}%"></div></div>
+  <div class="progress-row"><span>Question ${idx+1} of ${pool.length}</span><span>Score: ${score}</span></div>
+  <div class="card ${q.type==='multi'?'multi':'single'}">
+    <div class="qhead">
+      <div class="badges">
+        <span class="badge b-topic">${q.topic}</span>
+        ${q.mock?'<span class="badge b-mock">Mock exam</span>':''}
+        ${q.pitfalls?'<span class="badge b-pitfall">ML Pitfalls · Lones 2024</span>':''}
+        ${q.term?'<span class="badge b-term">Term test</span>':''}
+        ${q.para?'<span class="badge b-para">Long scenario</span>':''}
+        <span class="badge ${dcls}">${DIFF[q.difficulty]}</span>
+        <span class="badge b-format">${fmt}</span>
+      </div>
+      ${q.scenario?`<p class="qscenario">${q.scenario}</p>`:''}
+      <p class="qtext">${q.question}</p>
+      ${q.type==="multi"?'<p class="selnote">More than one answer may be correct.</p>':''}
+    </div>
+    <div class="opts" id="opts">
+      ${q.options.map((o,i)=>`
+        <div class="opt" data-i="${i}">
+          <span class="mark"></span>
+          <span class="otext">${o.t}</span>
+        </div>`).join("")}
+    </div>
+    <div class="explain" id="explain"></div>
+    <div class="actions">
+      <button class="btn-ghost" id="quitBtn">Quit</button>
+      <button class="btn-primary" id="checkBtn" disabled>${cfg.instant?'Check answer':'Submit'}</button>
+    </div>
+  </div>
+  <div class="foot">Research Workshop CSAI — knowledge test</div>`;
+
+  let locked=false;
+  const optEls=[...app.querySelectorAll(".opt")];
+  const checkBtn=document.getElementById("checkBtn");
+
+  optEls.forEach(el=>el.onclick=()=>{
+    if(locked) return;
+    const i=+el.dataset.i;
+    if(q.type==="single"){ sel.clear(); optEls.forEach(e=>e.classList.remove("sel")); sel.add(i); el.classList.add("sel"); }
+    else { if(sel.has(i)){ sel.delete(i); el.classList.remove("sel"); } else { sel.add(i); el.classList.add("sel"); } }
+    el.querySelector(".mark").textContent = el.classList.contains("sel") ? (q.type==="single"?"●":"✓") : "";
+    checkBtn.disabled = sel.size===0;
+  });
+
+  document.getElementById("quitBtn").onclick=renderStart;
+
+  checkBtn.onclick=()=>{
+    if(!locked){
+      locked=true;
+      const correctSet=new Set(q.options.map((o,i)=>o.c?i:-1).filter(i=>i>=0));
+      const isCorrect = sel.size===correctSet.size && [...sel].every(i=>correctSet.has(i));
+      if(isCorrect) score++;
+      answers.push({q, isCorrect, picked:[...sel]});
+      // reveal
+      optEls.forEach((el,i)=>{
+        el.classList.add("locked");
+        const mk=el.querySelector(".mark");
+        if(q.options[i].c){ el.classList.add("correct"); mk.textContent="✓"; }
+        else if(sel.has(i)){ el.classList.add("wrong"); mk.textContent="✕"; }
+      });
+      if(cfg.instant){
+        const ex=document.getElementById("explain");
+        ex.className="explain show "+(isCorrect?"ok":"no");
+        ex.innerHTML=`<span class="lab">${isCorrect?"✓ Correct":"✕ Not quite"}</span>${q.exp}`;
+      }
+      checkBtn.textContent = idx<pool.length-1 ? "Next question →" : "See results →";
+      // refresh score display
+      app.querySelector(".progress-row").lastElementChild.textContent="Score: "+score;
+    } else {
+      idx++;
+      if(idx<pool.length) renderQuestion(); else renderResults();
+    }
+  };
+}
+
+/* ---------- RESULTS ---------- */
+function renderResults(){
+  const pct=Math.round(score/pool.length*100);
+  let msg = pct>=85?"Outstanding — exam ready! 🎉" : pct>=70?"Solid. Review the misses and you're set. 💪" : pct>=50?"Decent base — revisit the flagged topics. 📚" : "Keep studying — focus on the explanations below. 🔁";
+  const ringColor = pct>=70?"#2b8a3e":pct>=50?"#9c6f19":"#c92a2a";
+  app.innerHTML = `
+  <div class="card hero">
+    <div class="kick">Results</div>
+    <div class="ring">
+      <svg width="150" height="150" viewBox="0 0 150 150">
+        <circle cx="75" cy="75" r="64" fill="none" stroke="#e3e7f1" stroke-width="14"/>
+        <circle cx="75" cy="75" r="64" fill="none" stroke="${ringColor}" stroke-width="14" stroke-linecap="round"
+          stroke-dasharray="${2*Math.PI*64}" stroke-dashoffset="${2*Math.PI*64*(1-pct/100)}" transform="rotate(-90 75 75)"/>
+        <text x="75" y="70" text-anchor="middle" font-size="34" font-weight="800" fill="${ringColor}">${pct}%</text>
+        <text x="75" y="95" text-anchor="middle" font-size="14" fill="#5b6472">${score}/${pool.length}</text>
+      </svg>
+    </div>
+    <h1 style="font-size:24px">${msg}</h1>
+    <div class="actions" style="justify-content:center;padding-top:10px">
+      <button class="btn-ghost" id="homeBtn">Choose another set</button>
+      <button class="btn-primary" id="retryBtn">Retry this set</button>
+    </div>
+  </div>
+  <h2 style="font-size:18px;margin:24px 4px 8px;color:#1f2430">Review</h2>
+  ${answers.map((a,n)=>`
+    <div class="review-item">
+      <div style="display:flex;justify-content:space-between;gap:10px;align-items:center;margin-bottom:6px">
+        <span class="pill ${a.isCorrect?'ok':'no'}">${a.isCorrect?'Correct':'Wrong'}</span>
+        <span style="font-size:12px;color:#9aa3b2">${a.q.topic} · ${DIFF[a.q.difficulty]}</span>
+      </div>
+      <div class="rq">${n+1}. ${a.q.question}</div>
+      <div style="margin-top:7px;font-size:14px;color:#2b8a3e"><b>Correct:</b> ${a.q.options.filter(o=>o.c).map(o=>o.t).join("<br>• ")}</div>
+      <div style="margin-top:7px;font-size:13.5px;color:#33404f">${a.q.exp}</div>
+    </div>`).join("")}
+  <div class="foot">Research Workshop CSAI — knowledge test</div>`;
+  document.getElementById("homeBtn").onclick=renderStart;
+  document.getElementById("retryBtn").onclick=startQuiz;
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+
+renderStart();
+</script>
+</body>
+</html>
